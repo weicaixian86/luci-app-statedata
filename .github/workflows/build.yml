@@ -74,29 +74,30 @@ jobs:
 
       - name: Download OpenWrt SDK
         run: |
+          rm -rf /tmp/sdk
           curl -fL --retry 3 --retry-delay 5 -o /tmp/openwrt-sdk.tar.zst "$SDK_URL"
-          mkdir -p sdk
-          tar --zstd -xf /tmp/openwrt-sdk.tar.zst -C sdk --strip-components=1
+          mkdir -p /tmp/sdk
+          tar --zstd -xf /tmp/openwrt-sdk.tar.zst -C /tmp/sdk --strip-components=1
 
       - name: Add package to SDK
         run: |
-          mkdir -p sdk/package/luci-app-statedata
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude '*.md' ./ sdk/package/luci-app-statedata/
+          mkdir -p /tmp/sdk/package/luci-app-statedata
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude '*.md' ./ /tmp/sdk/package/luci-app-statedata/
 
       - name: Prepare feeds
-        working-directory: sdk
+        working-directory: /tmp/sdk
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
       - name: Configure
-        working-directory: sdk
+        working-directory: /tmp/sdk
         run: |
           echo 'CONFIG_PACKAGE_luci-app-statedata=m' >> .config
           make defconfig
 
       - name: Build package
-        working-directory: sdk
+        working-directory: /tmp/sdk
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -108,10 +109,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          src=$(find sdk/bin/packages -type f -name 'luci-app-statedata_*.apk' | head -n1)
+          src=$(find /tmp/sdk/bin/packages -type f -name 'luci-app-statedata_*.apk' | head -n1)
           if [ -z "$src" ]; then
             echo "::error::No luci-app-statedata APK was produced."
-            find sdk/bin/packages -type f -maxdepth 4 2>/dev/null | head -n50 || true
+            find /tmp/sdk/bin/packages -maxdepth 4 -type f 2>/dev/null | head -n50 || true
             exit 1
           fi
           cp "$src" "out/luci-app-statedata_${VERSION}-all.apk"
