@@ -98,12 +98,14 @@ jobs:
           # CONFIG_LUCI_SRCDIET is not set
           EOF
           make defconfig
+          grep -E 'CONFIG_PACKAGE_(luci-app-statedata|luci-base|ucode-mod-html|rpcd-mod-luci|lucihttp)' .config || true
 
       - name: Build package
         working-directory: /tmp/sdk
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          grep -n 'statedata\|ucode-mod-html\|rpcd-mod-luci\|lucihttp' tmp/.packagedeps | head -40 || true
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
             PKG_VERSION="$VERSION" LUCI_CSSTIDY= LUCI_SRCDIET=
 
