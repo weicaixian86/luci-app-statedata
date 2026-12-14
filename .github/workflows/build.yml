@@ -87,8 +87,8 @@ jobs:
       - name: Prepare feeds
         working-directory: /tmp/sdk
         run: |
-          ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          ./scripts/feeds update luci
+          ./scripts/feeds install luci-base
 
       - name: Configure
         working-directory: /tmp/sdk
