@@ -1,0 +1,171 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag（手动填写，如 v0.0.1 或 0.0.1；仅用于去掉开头 v/V 得到版本号）'
+        required: true
+        type: string
+      description:
+        description: 'Release description（可为空；为空时正文只显示编译时间）'
+        required: false
+        type: string
+      prerelease:
+        description: '发布为预发布（Pre-release）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build OpenWrt APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SDK_URL: https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/openwrt-sdk-25.12.6-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+      TZ: Asia/Shanghai
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        env:
+          RAW_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            version="${RAW_TAG#[vV]}"
+            if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error::Release tag must be like v0.0.1 or 0.0.1 (numeric x.y.z)."
+              exit 1
+            fi
+            echo "release_tag=v${version}" >> "$GITHUB_OUTPUT"
+          else
+            version=$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)
+            if [ -z "$version" ]; then
+              echo "::error::PKG_VERSION not found in Makefile."
+              exit 1
+            fi
+            echo "release_tag=" >> "$GITHUB_OUTPUT"
+          fi
+
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Building version ${version}"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd rsync
+
+      - name: Download OpenWrt SDK
+        run: |
+          curl -fL --retry 3 --retry-delay 5 -o /tmp/openwrt-sdk.tar.zst "$SDK_URL"
+          mkdir -p sdk
+          tar --zstd -xf /tmp/openwrt-sdk.tar.zst -C sdk --strip-components=1
+
+      - name: Add package to SDK
+        run: |
+          mkdir -p sdk/package/luci-app-statedata
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude '*.md' ./ sdk/package/luci-app-statedata/
+
+      - name: Prepare feeds
+        working-directory: sdk
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure
+        working-directory: sdk
+        run: |
+          echo 'CONFIG_PACKAGE_luci-app-statedata=m' >> .config
+          make defconfig
+
+      - name: Build package
+        working-directory: sdk
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          make package/luci-app-statedata/compile V=s -j"$(nproc)" PKG_VERSION="$VERSION"
+
+      - name: Collect artifact
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          src=$(find sdk/bin/packages -type f -name 'luci-app-statedata_*.apk' | head -n1)
+          if [ -z "$src" ]; then
+            echo "::error::No luci-app-statedata APK was produced."
+            find sdk/bin/packages -type f -maxdepth 4 2>/dev/null | head -n50 || true
+            exit 1
+          fi
+          cp "$src" "out/luci-app-statedata_${VERSION}-all.apk"
+          (cd out && sha256sum "luci-app-statedata_${VERSION}-all.apk" > "luci-app-statedata_${VERSION}-all.apk.sha256")
+          ls -lh out
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-statedata-${{ steps.version.outputs.version }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Check duplicate tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --tags origin "refs/tags/${RELEASE_TAG}" | grep -q "refs/tags/${RELEASE_TAG}$"; then
+            echo "::error::Tag ${RELEASE_TAG} already exists."
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Release ${RELEASE_TAG} already exists."
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+          RELEASE_DESC: ${{ github.event.inputs.description }}
+          PRERELEASE: ${{ github.event.inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          now=$(date '+%Y-%m-%d %H:%M:%S')
+          body="编译时间：${now}（北京时间，UTC+8）"
+          if [ -n "$(printf '%s' "$RELEASE_DESC" | tr -d '[:space:]')" ]; then
+            body="${body}"$'\n\n'"${RELEASE_DESC}"
+          fi
+          printf '%s\n' "$body" > release-notes.md
+
+          args=(
+            release create "$RELEASE_TAG"
+            "out/luci-app-statedata_${VERSION}-all.apk"
+            "out/luci-app-statedata_${VERSION}-all.apk.sha256"
+            --title "luci-app-statedata ${VERSION}"
+            --notes-file release-notes.md
+          )
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
