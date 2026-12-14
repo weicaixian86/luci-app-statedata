@@ -102,7 +102,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
-            PKG_VERSION="$VERSION" LUCI_CSSTIDY=0 LUCI_SRCDIET=0
+            PKG_VERSION="$VERSION" LUCI_CSSTIDY= LUCI_SRCDIET=
 
       - name: Collect artifact
         env:
