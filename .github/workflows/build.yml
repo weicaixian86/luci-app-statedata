@@ -94,7 +94,6 @@ jobs:
         working-directory: /tmp/sdk
         run: |
           cat >> .config <<'EOF'
-          CONFIG_PACKAGE_luci-app-statedata=m
           # CONFIG_LUCI_CSSTIDY is not set
           # CONFIG_LUCI_SRCDIET is not set
           EOF
