@@ -36,7 +36,7 @@ apk add --allow-untrusted luci-app-statedata_<版本>-all.apk
 /etc/init.d/rpcd reload
 ```
 
-主包已声明与旧翻译包冲突，未移除时 APK 会拒绝安装，避免 lmo 文件冲突。
+旧翻译包与主包内置 lmo 路径相同，升级前必须先移除。
 
 安装后访问 LuCI 的 `状态 -> StateData`。服务由 procd 管理：
 
