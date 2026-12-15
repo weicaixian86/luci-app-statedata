@@ -115,7 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          src=$(find /tmp/sdk/bin/packages -type f -name 'luci-app-statedata_*.apk' | head -n1)
+          src=$(find /tmp/sdk/bin/packages -type f \( -name 'luci-app-statedata_*.apk' -o -name 'luci-app-statedata-*.apk' \) | head -n1)
           if [ -z "$src" ]; then
             echo "::error::No luci-app-statedata APK was produced."
             find /tmp/sdk/bin/packages -maxdepth 4 -type f 2>/dev/null | head -n50 || true
