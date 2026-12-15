@@ -398,6 +398,10 @@ function history(request) {
 		resolution = (to - from) <= 6 * 3600 ? 'raw' : ((to - from) <= 2 * 86400 ? '5m' : '1h');
 	if (resolution != 'raw' && resolution != '5m' && resolution != '1h')
 		return api_error('E_PARAM', 'invalid resolution');
+	if (resolution == 'raw' && to - from > 6 * 3600)
+		return api_error('E_PARAM', 'raw resolution is limited to 6 hours');
+	if (resolution == '5m' && to - from > 2 * 86400)
+		return api_error('E_PARAM', '5m resolution is limited to 2 days');
 
 	let bucket = resolution == 'raw' ? 0 : (resolution == '5m' ? 300 : 3600);
 	let bucket_expr = bucket > 0 ? '(ts - (ts % ' + bucket + '))' : 'ts';
@@ -637,8 +641,10 @@ function settings_set(request) {
 		changed.mounts = mounts;
 	}
 
-	if (changed.max_db_mb != null && changed.max_db_mb * 1024 * 1024 < db_size())
-		push(warnings, 'max_db_mb is smaller than the current database size; old data will be removed');
+	if (changed.max_db_mb != null && changed.max_db_mb < config.max_db_mb &&
+	    changed.max_db_mb * 1024 * 1024 < db_size())
+		return api_error('E_PARAM', 'max_db_mb is smaller than the current database size',
+			{ current: db_size() });
 
 	let ctx = cursor();
 	let need_restart = false;
@@ -651,8 +657,7 @@ function settings_set(request) {
 		else
 			ctx.set('statedata', 'main', key, '' + changed[key]);
 
-		if (key != 'retention_days' && key != 'max_db_mb')
-			need_restart = true;
+		need_restart = true;
 	}
 
 	if (!ctx.commit('statedata'))

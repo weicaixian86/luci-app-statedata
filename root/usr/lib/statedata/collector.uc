@@ -34,9 +34,16 @@ let flush_timer = null;
 
 function cfg_int(name, def, min, max) {
 	let raw = uci.get('statedata', 'main', name);
-	let value = raw == null ? -1 : int(raw);
+	let value;
 
-	if (value != value || value < min || value > max)
+	if (raw == null)
+		return def;
+
+	value = int(raw);
+	if (type(value) != 'int' && type(value) != 'double')
+		return def;
+
+	if (value < min || value > max)
 		return def;
 
 	return value;
@@ -299,9 +306,9 @@ function read_load() {
 	parts = split(trim(raw), /[ \t]+/);
 
 	return {
-		load1: parts[0] != null ? num(parts[0]) : 0,
-		load5: parts[1] != null ? num(parts[1]) : 0,
-		load15: parts[2] != null ? num(parts[2]) : 0
+		load1: parts[0] != null ? +parts[0] : 0,
+		load5: parts[1] != null ? +parts[1] : 0,
+		load15: parts[2] != null ? +parts[2] : 0
 	};
 }
 
@@ -365,11 +372,11 @@ function read_processes(cpu, mem) {
 		names = readdir('/proc');
 	}
 	catch (e) {
-		return list;
+		return { list: [], live: [], truncated: false, count: 0 };
 	}
 
 	if (names == null)
-		return list;
+		return { list: [], live: [], truncated: false, count: 0 };
 
 	for (let i = 0; i < length(names); i++) {
 		let name = names[i];
@@ -628,15 +635,22 @@ function cleanup(now) {
 	);
 
 	let limit = cfg.max_db_mb * 1024 * 1024;
+	let target = int(limit * 0.9);
+	let rounds = 0;
 
-	for (let i = 0; i < 4 && db_size() > limit; i++) {
-		db_exec(
+	while (db_size() > target && rounds < 20) {
+		let ok = db_exec(
 			'PRAGMA busy_timeout=5000;\nBEGIN IMMEDIATE;\n' +
 			'DELETE FROM samples WHERE ts < (SELECT ts FROM samples ORDER BY ts LIMIT 1 OFFSET (SELECT MAX(1,COUNT(*)/10) FROM samples));\n' +
 			'DELETE FROM disk_samples WHERE ts < (SELECT ts FROM disk_samples ORDER BY ts LIMIT 1 OFFSET (SELECT MAX(1,COUNT(*)/10) FROM disk_samples));\n' +
 			'DELETE FROM proc_samples WHERE ts < (SELECT ts FROM proc_samples ORDER BY ts LIMIT 1 OFFSET (SELECT MAX(1,COUNT(*)/10) FROM proc_samples));\n' +
-			'COMMIT;\nPRAGMA incremental_vacuum(128);\n'
+			'COMMIT;\nPRAGMA wal_checkpoint(TRUNCATE);\nPRAGMA incremental_vacuum;\n'
 		);
+
+		if (!ok)
+			break;
+
+		rounds++;
 	}
 }
 

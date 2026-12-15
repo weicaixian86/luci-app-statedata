@@ -509,8 +509,18 @@ function apply_live(res) {
 		state.refs.realtime_msg.textContent = '';
 
 	if (state.refs.status_dot && state.refs.status_text) {
-		state.refs.status_dot.className = 'sd-dot ok';
-		state.refs.status_text.textContent = _('采集器运行中');
+		if (res.stale || res.status === 'stale') {
+			state.refs.status_dot.className = 'sd-dot warn';
+			state.refs.status_text.textContent = _('采集器心跳已过期');
+		}
+		else if (res.status === 'error' || res.error) {
+			state.refs.status_dot.className = 'sd-dot warn';
+			state.refs.status_text.textContent = _('采集器报告错误');
+		}
+		else {
+			state.refs.status_dot.className = 'sd-dot ok';
+			state.refs.status_text.textContent = _('采集器运行中');
+		}
 	}
 	if (state.refs.status_last)
 		state.refs.status_last.textContent = fmt_ts(res.ts);
@@ -986,6 +996,9 @@ function clear_data_views() {
 		while (tbody.firstChild)
 			tbody.removeChild(tbody.firstChild);
 	}
+
+	if (state.refs.data_proc_note)
+		state.refs.data_proc_note.textContent = '';
 
 	[ 'data_cpu_chart', 'data_mem_chart', 'data_disk_chart', 'data_proc_cpu_chart', 'data_proc_mem_chart' ]
 		.forEach(function(key) {
