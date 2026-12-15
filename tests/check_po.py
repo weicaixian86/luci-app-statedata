@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAIN_JS = ROOT / "htdocs" / "luci-static" / "resources" / "view" / "statedata" / "main.js"
+MENU = ROOT / "root" / "usr" / "share" / "luci" / "menu.d" / "luci-app-statedata.json"
 PO = ROOT / "i18n" / "zh_Hans.po"
 
 ENTRY_RE = re.compile(r'^msgid "(.*)"\nmsgstr "(.*)"$', re.M)
+SPACE_RE = re.compile(r"[ \t\n]+")
+
+
+def luci_key(value):
+    return SPACE_RE.sub(" ", value).strip()
 
 
 def main():
@@ -24,6 +31,12 @@ def main():
     if duplicates:
         raise SystemExit(f"{PO}: duplicate msgids: {duplicates}")
 
+    unmatchable = sorted(msgid for msgid in msgids if msgid != luci_key(msgid))
+    if unmatchable:
+        raise SystemExit(
+            f"{PO}: msgids contain whitespace that LuCI removes before lookup: {unmatchable}"
+        )
+
     untranslated = sorted(msgid for msgid, msgstr in entries if msgid and not msgstr)
     if untranslated:
         raise SystemExit(f"zh_Hans catalog has untranslated entries: {untranslated}")
@@ -32,8 +45,14 @@ def main():
     if re.search(r"[\u4e00-\u9fff]", source):
         raise SystemExit("main.js contains Chinese source strings; source must be English")
 
-    used = re.findall(r"_\('([^'\\]*)'\)", source)
-    used_set = set(used)
+    used = [luci_key(s) for s in re.findall(r"_\('([^'\\]*)'\)", source)]
+    menu_title = json.loads(MENU.read_text(encoding="utf-8"))["admin/status/statedata"]["title"]
+    if not menu_title.strip():
+        raise SystemExit("menu title must not be empty")
+    if re.search(r"[\u4e00-\u9fff]", menu_title):
+        raise SystemExit("menu title must use an English source string")
+    source_strings = used + [luci_key(menu_title)]
+    used_set = set(source_strings)
     catalog = dict(entries)
     missing = sorted(used_set - set(catalog))
     if missing:
@@ -43,7 +62,7 @@ def main():
     if unused:
         raise SystemExit(f"zh_Hans catalog has unused msgids: {unused}")
 
-    print(f"po checks passed: {len(msgids)} translated msgids, {len(used)} UI occurrences")
+    print(f"po checks passed: {len(msgids)} translated msgids, {len(used)} UI occurrences, 1 menu title")
 
 
 if __name__ == "__main__":

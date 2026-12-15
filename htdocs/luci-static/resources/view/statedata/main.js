@@ -1573,7 +1573,7 @@ return view.extend({
 		root = E('div', { 'class': 'cbi-map sd-app' }, [
 			E('link', { 'rel': 'stylesheet', 'href': resource('statedata/uplot.min.css') }),
 			style_node(),
-			E('h2', {}, _('StateData Monitor')),
+			E('h2', {}, _('Runtime Monitor')),
 			E('p', { 'class': 'sd-lead' }, _('Real-time and historical monitoring of CPU, memory, disk and processes. Times use the browser local time zone.')),
 			E('div', { 'class': 'sd-statusbar' }, [
 				E('div', { 'class': 'sd-status-main' }, [ refs.status_dot, refs.status_text ]),

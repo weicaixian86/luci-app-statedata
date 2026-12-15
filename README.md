@@ -38,7 +38,7 @@ apk add --allow-untrusted luci-app-statedata_<版本>-all.apk
 
 旧翻译包与主包内置 lmo 路径相同，升级前必须先移除。
 
-安装后访问 LuCI 的 `状态 -> StateData`。服务由 procd 管理：
+安装后访问 LuCI 的 `状态 -> 运行监控`。服务由 procd 管理：
 
 ```sh
 /etc/init.d/statedata enable

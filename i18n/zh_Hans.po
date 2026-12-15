@@ -5,35 +5,35 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: zh_Hans\n"
 
-msgid " · disk samples "
+msgid "· disk samples"
 msgstr " · 磁盘样本 "
 
-msgid " · process samples "
+msgid "· process samples"
 msgstr " · 进程样本 "
 
-msgid " matching processes"
+msgid "matching processes"
 msgstr " 个匹配进程"
 
-msgid " data points, resolution "
+msgid "data points, resolution"
 msgstr " 个时间点，分辨率 "
 
-msgid " processes (Top N history; process CPU is per-core, 100% = one core)"
+msgid "processes (Top N history; process CPU is per-core, 100% = one core)"
 msgstr " 个进程（Top N 历史，进程 CPU 为单核 100% 口径）"
 
-msgid " free"
+msgid "free"
 msgstr " 可用"
 
-msgid " rows."
+msgid "rows."
 msgstr " 条。"
 
-msgid " rows, disk "
+msgid "rows, disk"
 msgstr " 条，磁盘 "
 
-msgid " rows, process "
+msgid "rows, process"
 msgstr " 条，进程 "
 
-msgid " cores · Load "
-msgstr " 核 · Load "
+msgid "cores · Load"
+msgstr " 核 · 负载 "
 
 msgid "s ago"
 msgstr " 秒前"
@@ -65,8 +65,8 @@ msgstr "CPU、内存、磁盘与进程的实时与历史监控。时间为浏览
 msgid "PID / name / command line, comma separated, up to 8 items"
 msgstr "PID / 名称 / 命令行，逗号分隔，最多 8 项"
 
-msgid "StateData Monitor"
-msgstr "StateData 运行监控"
+msgid "Runtime Monitor"
+msgstr "运行监控"
 
 msgid "StateData page"
 msgstr "StateData 页面"
@@ -83,7 +83,7 @@ msgstr "使用率"
 msgid "Save failed."
 msgstr "保存失败。"
 
-msgid "Save failed: "
+msgid "Save failed:"
 msgstr "保存失败："
 
 msgid "Save settings"
@@ -152,7 +152,7 @@ msgstr "实时刷新间隔（秒，1–10）"
 msgid "Saved."
 msgstr "已保存。"
 
-msgid "History cleared: system "
+msgid "History cleared: system"
 msgstr "已清空历史：系统 "
 
 msgid "Start time"
@@ -191,13 +191,13 @@ msgstr "数据库上限（MB，5–2048）"
 msgid "Database size"
 msgstr "数据库大小"
 
-msgid "Database: "
+msgid "Database:"
 msgstr "数据库："
 
 msgid "Time"
 msgstr "时间"
 
-msgid "Showing "
+msgid "Showing"
 msgstr "显示 "
 
 msgid "Showing 0 / 0 matching processes"
@@ -212,7 +212,7 @@ msgstr "暂无数据"
 msgid "Unable to fetch realtime data, retrying…"
 msgstr "暂时无法获取实时数据，正在重试…"
 
-msgid "Last sample: "
+msgid "Last sample:"
 msgstr "最后采样："
 
 msgid "Max points"
@@ -242,10 +242,10 @@ msgstr "查询"
 msgid "Query failed."
 msgstr "查询失败。"
 
-msgid "Query failed: "
+msgid "Query failed:"
 msgstr "查询失败："
 
-msgid "Query complete: "
+msgid "Query complete:"
 msgstr "查询完成："
 
 msgid "Root partition usage"
@@ -278,10 +278,10 @@ msgstr "清空历史"
 msgid "Clear failed."
 msgstr "清空失败。"
 
-msgid "Clear failed: "
+msgid "Clear failed:"
 msgstr "清空失败："
 
-msgid "Version: "
+msgid "Version:"
 msgstr "版本："
 
 msgid "Status"
@@ -305,7 +305,7 @@ msgstr "磁盘使用率（%）"
 msgid "Waiting for data"
 msgstr "等待数据"
 
-msgid "System samples "
+msgid "System samples"
 msgstr "系统样本 "
 
 msgid "System sampling interval (seconds, 10–300)"
@@ -335,7 +335,7 @@ msgstr "请选择有效的开始和结束时间。"
 msgid "Failed to load settings."
 msgstr "读取设置失败。"
 
-msgid "Failed to load settings: "
+msgid "Failed to load settings:"
 msgstr "读取设置失败："
 
 msgid "Filter name / command line / PID"
@@ -383,16 +383,16 @@ msgstr "重新读取"
 msgid "Defaults: realtime 2s · system 30s · process 60s · retention 30 days · 200 MB"
 msgstr "默认值：实时 2 秒 · 系统 30 秒 · 进程 60 秒 · 保留 30 天 · 200 MB"
 
-msgid " (truncated)"
+msgid "(truncated)"
 msgstr "（已截断）"
 
 msgid "WAL size"
 msgstr "WAL 大小"
 
-msgid "WAL: "
+msgid "WAL:"
 msgstr "WAL："
 
-msgid "PID: "
+msgid "PID:"
 msgstr "PID："
 
 msgid "Earliest sample"
@@ -401,7 +401,7 @@ msgstr "最早样本"
 msgid "Latest sample"
 msgstr "最新样本"
 
-msgid "Last error: "
+msgid "Last error:"
 msgstr "最后错误："
 
 msgid "Estimated retention"
@@ -419,7 +419,7 @@ msgstr "分钟"
 msgid "~"
 msgstr "约"
 
-msgid "Uptime: "
+msgid "Uptime:"
 msgstr "运行："
 
 msgid "Failed to query history"
