@@ -152,6 +152,7 @@ jobs:
           fi
 
           rm -rf /tmp/apkcheck
+          mkdir -p /tmp/apkcheck
           /tmp/sdk/staging_dir/host/bin/apk --allow-untrusted extract \
             --destination /tmp/apkcheck "out/luci-app-statedata_${VERSION}-all.apk"
           test -s "/tmp/apkcheck/$lmo" || {
