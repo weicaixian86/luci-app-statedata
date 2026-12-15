@@ -9,11 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（手动填写，如 v0.0.1 或 0.0.1；仅用于去掉开头 v/V 得到版本号）'
+        description: 'Release tag'
         required: true
         type: string
       description:
-        description: 'Release description（可为空；为空时正文只显示编译时间）'
+        description: 'Release description'
         required: false
         type: string
       prerelease:
@@ -98,14 +98,12 @@ jobs:
           # CONFIG_LUCI_SRCDIET is not set
           EOF
           make defconfig
-          grep -E 'CONFIG_PACKAGE_(luci-app-statedata|luci-base|ucode-mod-html|rpcd-mod-luci|lucihttp)' .config || true
 
       - name: Build package
         working-directory: /tmp/sdk
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          grep -n 'statedata\|ucode-mod-html\|rpcd-mod-luci\|lucihttp' tmp/.packagedeps | head -40 || true
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
             PKG_VERSION="$VERSION" LUCI_CSSTIDY= LUCI_SRCDIET=
 

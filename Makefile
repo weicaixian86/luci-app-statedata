@@ -6,9 +6,9 @@ LUCI_DESCRIPTION:=Real-time and historical CPU, memory, disk and process monitor
 ifeq ($(SDK),1)
 LUCI_DEPENDS:=
 else
-LUCI_DEPENDS:=+luci-base +rpcd +ucode +ucode-mod-fs +ucode-mod-uloop
+LUCI_DEPENDS:=+luci-base +rpcd +ucode +ucode-mod-fs +ucode-mod-uloop +ucode-mod-uci +sqlite3-cli
 endif
-LUCI_EXTRA_DEPENDS:=luci-base (>=0), rpcd (>=0), ucode (>=0), ucode-mod-fs (>=0), ucode-mod-uloop (>=0)
+LUCI_EXTRA_DEPENDS:=luci-base (>=0), rpcd (>=0), ucode (>=0), ucode-mod-fs (>=0), ucode-mod-uloop (>=0), ucode-mod-uci (>=0), sqlite3-cli (>=0)
 LUCI_PKGARCH:=all
 LUCI_MAINTAINER:=weicaixian86
 LUCI_URL:=https://github.com/weicaixian86/luci-app-statedata
