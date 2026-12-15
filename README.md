@@ -9,7 +9,7 @@ CPU、内存、磁盘指标、进程列表、历史曲线与设置保存将在�
 
 ## 在线编译
 
-仓库使用 GitHub Actions 构建 OpenWrt 25.12.6 x86/64 SDK。
+仓库使用 GitHub Actions 构建 OpenWrt 25.12.0 x86/64 SDK。
 
 - 推送到 `main`：自动构建并上传 APK artifact。
 - 手动运行 `Build and Release`：
