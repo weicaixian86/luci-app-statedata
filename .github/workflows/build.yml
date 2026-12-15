@@ -40,6 +40,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Validate sources
+        run: |
+          node --check htdocs/luci-static/resources/view/statedata/main.js
+          node tests/js/main.test.js
+          python3 tests/check_po.py
+
       - name: Resolve version
         id: version
         shell: bash
@@ -82,7 +88,7 @@ jobs:
       - name: Add package to SDK
         run: |
           mkdir -p /tmp/sdk/package/luci-app-statedata
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude '*.md' ./ /tmp/sdk/package/luci-app-statedata/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude 'tests' --exclude '*.md' ./ /tmp/sdk/package/luci-app-statedata/
 
       - name: Prepare feeds
         working-directory: /tmp/sdk

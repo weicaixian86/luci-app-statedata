@@ -20,7 +20,7 @@
 
 仓库使用 GitHub Actions 构建 OpenWrt 25.12.0 x86/64 SDK。
 
-- 推送到 `main`：自动构建并上传 APK artifact。
+- 推送到 `main`：自动校验 JS/翻译后构建并上传 APK artifact。
 - 手动运行 `Build and Release`：
   - `Release tag`：必填，填写 `v0.0.1` 或 `0.0.1`，生成对应标签。
   - `Release description`：可留空；留空时 Release 正文只显示编译时间。

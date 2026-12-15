@@ -493,3 +493,6 @@ msgstr "Request failed"
 
 msgid "根分区剩余空间不足数据库上限的 2 倍"
 msgstr "Root free space is less than twice the database limit"
+
+msgid "采集器报告错误"
+msgstr "Collector reported an error"
