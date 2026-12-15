@@ -94,6 +94,64 @@ function db_size() {
 	return total;
 }
 
+function db_wal_size() {
+	let st = stat(DB_FILE + '-wal');
+	return st != null && st.size != null ? st.size : 0;
+}
+
+function history_bounds() {
+	let rows = db_query(
+		'SELECT (SELECT MIN(ts) FROM samples) AS s_min, ' +
+		'(SELECT MAX(ts) FROM samples) AS s_max, ' +
+		'(SELECT MIN(ts) FROM disk_samples) AS d_min, ' +
+		'(SELECT MAX(ts) FROM disk_samples) AS d_max, ' +
+		'(SELECT MIN(ts) FROM proc_samples) AS p_min, ' +
+		'(SELECT MAX(ts) FROM proc_samples) AS p_max'
+	);
+	let result = { earliest: null, latest: null };
+	let mins, maxs, row, v;
+
+	if (rows == null || length(rows) == 0)
+		return result;
+
+	row = rows[0];
+	mins = [ row.s_min, row.d_min, row.p_min ];
+	maxs = [ row.s_max, row.d_max, row.p_max ];
+
+	for (let i = 0; i < length(mins); i++) {
+		if (mins[i] == null)
+			continue;
+		v = int(mins[i]);
+		if (result.earliest == null || v < result.earliest)
+			result.earliest = v;
+	}
+
+	for (let i = 0; i < length(maxs); i++) {
+		if (maxs[i] == null)
+			continue;
+		v = int(maxs[i]);
+		if (result.latest == null || v > result.latest)
+			result.latest = v;
+	}
+
+	return result;
+}
+
+function estimate_days(config, bounds) {
+	let days, size_mb, per_day;
+
+	if (bounds.earliest == null || bounds.latest == null || bounds.latest <= bounds.earliest)
+		return null;
+
+	days = (bounds.latest - bounds.earliest) / 86400;
+	size_mb = db_size() / 1048576;
+	if (days <= 0 || size_mb <= 0)
+		return null;
+
+	per_day = size_mb / days;
+	return per_day > 0 ? int(config.max_db_mb / per_day) : null;
+}
+
 function temp_sql_path() {
 	mkdir('/tmp/statedata', 0755);
 	tmp_seq++;
@@ -107,7 +165,7 @@ function db_query(sql) {
 	if (!writefile(path, 'PRAGMA busy_timeout=5000;\n' + sql))
 		return null;
 
-	proc = popen(SQLITE + ' -json -readonly ' + shellquote(DB_FILE) + ' < ' + shellquote(path));
+	proc = popen(SQLITE + ' -bail -json -readonly ' + shellquote(DB_FILE) + ' < ' + shellquote(path));
 	if (!proc) {
 		unlink(path);
 		return null;
@@ -138,7 +196,7 @@ function db_exec_locked(sql) {
 	if (!writefile(path, sql))
 		return false;
 
-	proc = popen(SQLITE + ' ' + shellquote(DB_FILE) + ' < ' + shellquote(path) + ' >/dev/null 2>&1');
+	proc = popen(SQLITE + ' -bail ' + shellquote(DB_FILE) + ' < ' + shellquote(path) + ' >/dev/null 2>&1');
 	if (!proc) {
 		unlink(path);
 		return false;
@@ -567,10 +625,14 @@ function settings_get() {
 	let config = read_config();
 	let mounts = parse_df(null);
 	let root_free = 0;
+	let bounds, estimated;
 
 	for (let i = 0; i < length(mounts); i++)
 		if (mounts[i].mount == '/')
 			root_free = mounts[i].free_kb;
+
+	bounds = history_bounds();
+	estimated = estimate_days(config, bounds);
 
 	return {
 		config: config,
@@ -578,7 +640,11 @@ function settings_get() {
 		mounts: mounts,
 		root_free_kb: root_free,
 		db_size: db_size(),
-		db_path: DB_FILE
+		wal_size: db_wal_size(),
+		db_path: DB_FILE,
+		earliest: bounds.earliest,
+		latest: bounds.latest,
+		estimated_days: estimated
 	};
 }
 
@@ -645,6 +711,17 @@ function settings_set(request) {
 	    changed.max_db_mb * 1024 * 1024 < db_size())
 		return api_error('E_PARAM', 'max_db_mb is smaller than the current database size',
 			{ current: db_size() });
+
+	let root_free_kb = 0;
+	let df = parse_df(null);
+	let effective_max = changed.max_db_mb != null ? changed.max_db_mb : config.max_db_mb;
+
+	for (let i = 0; i < length(df); i++)
+		if (df[i].mount == '/')
+			root_free_kb = df[i].free_kb;
+
+	if (root_free_kb > 0 && effective_max * 1024 * 2 > root_free_kb)
+		push(warnings, '根分区剩余空间不足数据库上限的 2 倍');
 
 	let ctx = cursor();
 	let need_restart = false;
@@ -745,21 +822,44 @@ const methods = {
 				'SELECT (SELECT COUNT(*) FROM samples) AS samples, ' +
 				'(SELECT COUNT(*) FROM disk_samples) AS disk, ' +
 				'(SELECT COUNT(*) FROM proc_samples) AS process, ' +
-				'(SELECT MIN(ts) FROM samples) AS earliest, ' +
-				'(SELECT MAX(ts) FROM samples) AS latest'
+				'(SELECT MIN(ts) FROM samples) AS s_min, ' +
+				'(SELECT MAX(ts) FROM samples) AS s_max, ' +
+				'(SELECT MIN(ts) FROM disk_samples) AS d_min, ' +
+				'(SELECT MAX(ts) FROM disk_samples) AS d_max, ' +
+				'(SELECT MIN(ts) FROM proc_samples) AS p_min, ' +
+				'(SELECT MAX(ts) FROM proc_samples) AS p_max'
 			);
+
+			let c = counts != null && counts[0] != null ? counts[0] : {
+				samples: 0, disk: 0, process: 0
+			};
+			let mins = [ c.s_min, c.d_min, c.p_min ];
+			let maxs = [ c.s_max, c.d_max, c.p_max ];
+
+			c.earliest = null;
+			c.latest = null;
+
+			for (let i = 0; i < length(mins); i++) {
+				if (mins[i] != null && (c.earliest == null || int(mins[i]) < c.earliest))
+					c.earliest = int(mins[i]);
+				if (maxs[i] != null && (c.latest == null || int(maxs[i]) > c.latest))
+					c.latest = int(maxs[i]);
+			}
 
 			return {
 				running: live != null && !stale,
 				stale: live == null || stale,
 				last_sample: live != null ? live.ts : null,
 				last_error: live != null ? live.error : null,
+				pid: live != null && live.pid != null ? int(live.pid) : null,
+				uptime: live != null && live.uptime != null ? int(live.uptime) : null,
 				version: VERSION,
 				db_path: DB_FILE,
 				db_size: db_size(),
-				counts: counts != null && counts[0] != null ? counts[0] : {
-					samples: 0, disk: 0, process: 0, earliest: null, latest: null
-				}
+				wal_size: db_wal_size(),
+				earliest: c.earliest,
+				latest: c.latest,
+				counts: c
 			};
 		}
 	},

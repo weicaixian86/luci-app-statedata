@@ -13,6 +13,7 @@ const DB_DIR = '/etc/statedata';
 const DB_FILE = DB_DIR + '/statedata.db';
 const SQLITE = '/usr/bin/sqlite3';
 const LIVE_PROC_MAX = 256;
+const STARTED_AT = time();
 
 let uci = cursor();
 let cfg = {};
@@ -123,7 +124,7 @@ function shellquote(value) {
 }
 
 function db_exec(sql) {
-	let proc = popen(SQLITE + ' ' + shellquote(DB_FILE) + ' >/dev/null 2>&1', 'w');
+	let proc = popen(SQLITE + ' -bail ' + shellquote(DB_FILE) + ' >/dev/null 2>&1', 'w');
 	let rc;
 
 	if (!proc)
@@ -512,12 +513,25 @@ function add_processes(ts, procs) {
 	}
 }
 
+function self_pid() {
+	let raw = readfile('/proc/self/stat');
+	let m;
+
+	if (raw == null)
+		return null;
+
+	m = match(raw, /^([0-9]+)/);
+	return m != null ? int(m[1]) : null;
+}
+
 function write_live(ts, cpu, mem, load, disks, procs) {
 	let tmp = LIVE_FILE + '.tmp.' + ts;
 	let obj = {
 		ts: ts,
 		source: 'statedata-collector',
 		version: VERSION,
+		pid: self_pid(),
+		uptime: time() - STARTED_AT,
 		status: last_error == '' ? 'ok' : 'error',
 		error: last_error == '' ? null : last_error,
 		cpu: {

@@ -102,6 +102,23 @@ function fmt_ts(ts) {
 		' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
 }
 
+function fmt_uptime(seconds) {
+	var n = Number(seconds);
+
+	if (!isFinite(n) || n < 0)
+		return '—';
+
+	var d = Math.floor(n / 86400);
+	var h = Math.floor((n % 86400) / 3600);
+	var m = Math.floor((n % 3600) / 60);
+
+	if (d > 0)
+		return d + ' ' + _('天') + ' ' + h + ' ' + _('小时');
+	if (h > 0)
+		return h + ' ' + _('小时') + ' ' + m + ' ' + _('分钟');
+	return m + ' ' + _('分钟');
+}
+
 function fmt_input(ts) {
 	var d = new Date(ts * 1000);
 
@@ -676,6 +693,18 @@ function update_status() {
 			state.refs.status_db.textContent = res.db_path || '/etc/statedata/statedata.db';
 		if (state.refs.status_size)
 			state.refs.status_size.textContent = fmt_bytes(res.db_size || 0);
+		if (state.refs.status_wal)
+			state.refs.status_wal.textContent = fmt_bytes(res.wal_size || 0);
+		if (state.refs.status_pid)
+			state.refs.status_pid.textContent = res.pid != null ? '' + res.pid : '—';
+		if (state.refs.status_uptime)
+			state.refs.status_uptime.textContent = fmt_uptime(res.uptime);
+		if (state.refs.status_error)
+			state.refs.status_error.textContent = res.last_error || '—';
+		if (state.refs.status_earliest)
+			state.refs.status_earliest.textContent = fmt_ts(res.earliest);
+		if (state.refs.status_latest)
+			state.refs.status_latest.textContent = fmt_ts(res.latest);
 		if (state.refs.status_counts) {
 			var c = res.counts || {};
 			state.refs.status_counts.textContent = _('系统样本 ') + (c.samples || 0) +
@@ -690,6 +719,11 @@ function update_status() {
 			state.refs.status_last.textContent = '—';
 		if (state.refs.status_version)
 			state.refs.status_version.textContent = '—';
+		[ 'status_wal', 'status_pid', 'status_uptime', 'status_error', 'status_earliest', 'status_latest' ]
+			.forEach(function(key) {
+				if (state.refs[key])
+					state.refs[key].textContent = '—';
+			});
 	});
 }
 
@@ -767,6 +801,15 @@ function fill_settings(res) {
 		state.refs.set_db_path.textContent = res.db_path || '/etc/statedata/statedata.db';
 	if (state.refs.set_root_free)
 		state.refs.set_root_free.textContent = fmt_kb(res.root_free_kb || 0);
+	if (state.refs.set_wal)
+		state.refs.set_wal.textContent = fmt_bytes(res.wal_size || 0);
+	if (state.refs.set_earliest)
+		state.refs.set_earliest.textContent = fmt_ts(res.earliest);
+	if (state.refs.set_latest)
+		state.refs.set_latest.textContent = fmt_ts(res.latest);
+	if (state.refs.set_estimate)
+		state.refs.set_estimate.textContent = res.estimated_days != null
+			? _('约') + ' ' + res.estimated_days + ' ' + _('天') : '—';
 
 	var list = state.refs.mount_list;
 	if (list) {
@@ -1189,6 +1232,12 @@ return view.extend({
 		refs.status_version = E('span', {}, '—');
 		refs.status_db = E('span', {}, '/etc/statedata/statedata.db');
 		refs.status_size = E('span', {}, '0 B');
+		refs.status_wal = E('span', {}, '0 B');
+		refs.status_pid = E('span', {}, '—');
+		refs.status_uptime = E('span', {}, '—');
+		refs.status_error = E('span', {}, '—');
+		refs.status_earliest = E('span', {}, '—');
+		refs.status_latest = E('span', {}, '—');
 		refs.status_counts = E('span', {}, '');
 
 		refs.chart_realtime = E('div', { 'id': 'sd-chart-realtime', 'class': 'sd-chart' });
@@ -1289,6 +1338,10 @@ return view.extend({
 		refs.set_db_size = E('span', {}, '—');
 		refs.set_db_path = E('span', {}, '/etc/statedata/statedata.db');
 		refs.set_root_free = E('span', {}, '—');
+		refs.set_wal = E('span', {}, '—');
+		refs.set_earliest = E('span', {}, '—');
+		refs.set_latest = E('span', {}, '—');
+		refs.set_estimate = E('span', {}, '—');
 		refs.set_defaults = E('div', { 'class': 'sd-note' }, '');
 
 		settings = E('div', {
@@ -1338,7 +1391,11 @@ return view.extend({
 				E('div', { 'class': 'sd-rows sd-settings-meta' }, [
 					row(_('数据库'), refs.set_db_path),
 					row(_('数据库大小'), refs.set_db_size),
-					row(_('根分区可用'), refs.set_root_free)
+					row(_('WAL 大小'), refs.set_wal),
+					row(_('根分区可用'), refs.set_root_free),
+					row(_('最早样本'), refs.set_earliest),
+					row(_('最新样本'), refs.set_latest),
+					row(_('预计可保存'), refs.set_estimate)
 				]),
 				refs.set_defaults,
 				E('div', { 'class': 'sd-actions' }, [
@@ -1464,7 +1521,9 @@ return view.extend({
 				E('div', { 'class': 'sd-status-meta' }, [
 					E('span', {}, [ _('最后采样：'), refs.status_last ]),
 					E('span', {}, [ _('版本：'), refs.status_version ]),
-					E('span', {}, [ _('数据库：'), refs.status_db, ' · ', refs.status_size ]),
+					E('span', {}, [ _('PID：'), refs.status_pid, ' · ', _('运行：'), refs.status_uptime ]),
+					E('span', {}, [ _('数据库：'), refs.status_db, ' · ', refs.status_size, ' · ', _('WAL：'), refs.status_wal ]),
+					E('span', {}, [ _('最后错误：'), refs.status_error ]),
 					refs.status_counts
 				]),
 				E('span', { 'class': 'sd-spacer' }),

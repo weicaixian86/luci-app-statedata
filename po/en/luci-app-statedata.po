@@ -385,3 +385,39 @@ msgstr "Defaults: realtime 2s · system 30s · process 60s · retention 30 days 
 
 msgid "（已截断）"
 msgstr " (truncated)"
+
+msgid "WAL 大小"
+msgstr "WAL size"
+
+msgid "WAL："
+msgstr "WAL: "
+
+msgid "PID："
+msgstr "PID: "
+
+msgid "最早样本"
+msgstr "Earliest sample"
+
+msgid "最新样本"
+msgstr "Latest sample"
+
+msgid "最后错误："
+msgstr "Last error: "
+
+msgid "预计可保存"
+msgstr "Estimated retention"
+
+msgid "天"
+msgstr "d"
+
+msgid "小时"
+msgstr "h"
+
+msgid "分钟"
+msgstr "min"
+
+msgid "约"
+msgstr "~"
+
+msgid "运行："
+msgstr "Uptime: "

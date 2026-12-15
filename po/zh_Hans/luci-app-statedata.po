@@ -385,3 +385,39 @@ msgstr "默认值：实时 2 秒 · 系统 30 秒 · 进程 60 秒 · 保留 30 
 
 msgid "（已截断）"
 msgstr "（已截断）"
+
+msgid "WAL 大小"
+msgstr "WAL 大小"
+
+msgid "WAL："
+msgstr "WAL："
+
+msgid "PID："
+msgstr "PID："
+
+msgid "最早样本"
+msgstr "最早样本"
+
+msgid "最新样本"
+msgstr "最新样本"
+
+msgid "最后错误："
+msgstr "最后错误："
+
+msgid "预计可保存"
+msgstr "预计可保存"
+
+msgid "天"
+msgstr "天"
+
+msgid "小时"
+msgstr "小时"
+
+msgid "分钟"
+msgstr "分钟"
+
+msgid "约"
+msgstr "约"
+
+msgid "运行："
+msgstr "运行："
