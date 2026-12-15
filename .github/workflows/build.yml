@@ -107,7 +107,7 @@ jobs:
         run: |
           grep -n 'statedata\|ucode-mod-html\|rpcd-mod-luci\|lucihttp' tmp/.packagedeps | head -40 || true
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
-            PKG_VERSION="$VERSION" LUCI_CSSTIDY= LUCI_SRCDIET=
+            PKG_VERSION="$VERSION" LUCI_DEPENDS= LUCI_CSSTIDY= LUCI_SRCDIET=
 
       - name: Collect artifact
         env:

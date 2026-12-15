@@ -4,6 +4,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=StateData - CPU, memory and disk monitor
 LUCI_DESCRIPTION:=Real-time and historical CPU, memory, disk and process monitoring for LuCI
 LUCI_DEPENDS:=+luci-base +rpcd +ucode +ucode-mod-fs +ucode-mod-uloop
+LUCI_EXTRA_DEPENDS:=luci-base (>=0), rpcd (>=0), ucode (>=0), ucode-mod-fs (>=0), ucode-mod-uloop (>=0)
 LUCI_PKGARCH:=all
 LUCI_MAINTAINER:=weicaixian86
 LUCI_URL:=https://github.com/weicaixian86/luci-app-statedata
