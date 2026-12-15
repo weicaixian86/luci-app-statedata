@@ -421,3 +421,75 @@ msgstr "约"
 
 msgid "运行："
 msgstr "运行："
+
+msgid "查询历史失败"
+msgstr "查询历史失败"
+
+msgid "查询 CPU 历史失败"
+msgstr "查询 CPU 历史失败"
+
+msgid "查询内存历史失败"
+msgstr "查询内存历史失败"
+
+msgid "查询磁盘历史失败"
+msgstr "查询磁盘历史失败"
+
+msgid "查询进程历史失败"
+msgstr "查询进程历史失败"
+
+msgid "保存配置失败"
+msgstr "保存配置失败"
+
+msgid "读取数据库失败"
+msgstr "读取数据库失败"
+
+msgid "清空历史失败"
+msgstr "清空历史失败"
+
+msgid "采集器尚未产生样本"
+msgstr "采集器尚未产生样本"
+
+msgid "数据库操作失败"
+msgstr "数据库操作失败"
+
+msgid "指标参数无效"
+msgstr "指标参数无效"
+
+msgid "挂载点参数无效"
+msgstr "挂载点参数无效"
+
+msgid "进程过滤条件无效"
+msgstr "进程过滤条件无效"
+
+msgid "时间范围无效：起始时间必须早于结束时间"
+msgstr "时间范围无效：起始时间必须早于结束时间"
+
+msgid "时间范围不能超过 366 天"
+msgstr "时间范围不能超过 366 天"
+
+msgid "分辨率无效"
+msgstr "分辨率无效"
+
+msgid "原始分辨率最多查询 6 小时"
+msgstr "原始分辨率最多查询 6 小时"
+
+msgid "5 分钟分辨率最多查询 2 天"
+msgstr "5 分钟分辨率最多查询 2 天"
+
+msgid "缺少配置对象"
+msgstr "缺少配置对象"
+
+msgid "数据库上限不能小于当前数据库大小"
+msgstr "数据库上限不能小于当前数据库大小"
+
+msgid "参数超出范围"
+msgstr "参数超出范围"
+
+msgid "参数无效"
+msgstr "参数无效"
+
+msgid "请求失败"
+msgstr "请求失败"
+
+msgid "根分区剩余空间不足数据库上限的 2 倍"
+msgstr "根分区剩余空间不足数据库上限的 2 倍"

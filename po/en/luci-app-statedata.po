@@ -421,3 +421,75 @@ msgstr "~"
 
 msgid "运行："
 msgstr "Uptime: "
+
+msgid "查询历史失败"
+msgstr "Failed to query history"
+
+msgid "查询 CPU 历史失败"
+msgstr "Failed to query CPU history"
+
+msgid "查询内存历史失败"
+msgstr "Failed to query memory history"
+
+msgid "查询磁盘历史失败"
+msgstr "Failed to query disk history"
+
+msgid "查询进程历史失败"
+msgstr "Failed to query process history"
+
+msgid "保存配置失败"
+msgstr "Failed to save configuration"
+
+msgid "读取数据库失败"
+msgstr "Failed to read database"
+
+msgid "清空历史失败"
+msgstr "Failed to clear history"
+
+msgid "采集器尚未产生样本"
+msgstr "Collector has not produced a sample yet"
+
+msgid "数据库操作失败"
+msgstr "Database operation failed"
+
+msgid "指标参数无效"
+msgstr "Invalid metrics"
+
+msgid "挂载点参数无效"
+msgstr "Invalid mount points"
+
+msgid "进程过滤条件无效"
+msgstr "Invalid process filter"
+
+msgid "时间范围无效：起始时间必须早于结束时间"
+msgstr "Invalid time range: start time must be before end time"
+
+msgid "时间范围不能超过 366 天"
+msgstr "Time range cannot exceed 366 days"
+
+msgid "分辨率无效"
+msgstr "Invalid resolution"
+
+msgid "原始分辨率最多查询 6 小时"
+msgstr "Raw resolution is limited to 6 hours"
+
+msgid "5 分钟分辨率最多查询 2 天"
+msgstr "5-minute resolution is limited to 2 days"
+
+msgid "缺少配置对象"
+msgstr "Configuration object is missing"
+
+msgid "数据库上限不能小于当前数据库大小"
+msgstr "Database limit cannot be smaller than the current database size"
+
+msgid "参数超出范围"
+msgstr "Parameter out of range"
+
+msgid "参数无效"
+msgstr "Invalid parameter"
+
+msgid "请求失败"
+msgstr "Request failed"
+
+msgid "根分区剩余空间不足数据库上限的 2 倍"
+msgstr "Root free space is less than twice the database limit"

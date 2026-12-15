@@ -119,6 +119,65 @@ function fmt_uptime(seconds) {
 	return m + ' ' + _('分钟');
 }
 
+function api_error_text(err) {
+	var code = err && err.code ? '' + err.code : '';
+	var msg = err && err.message ? '' + err.message : '';
+	var details = err && err.details;
+	var db_errors = {
+		'failed to query history': _('查询历史失败'),
+		'failed to query CPU history': _('查询 CPU 历史失败'),
+		'failed to query memory history': _('查询内存历史失败'),
+		'failed to query disk history': _('查询磁盘历史失败'),
+		'failed to query process history': _('查询进程历史失败'),
+		'failed to save UCI configuration': _('保存配置失败'),
+		'failed to read database': _('读取数据库失败'),
+		'failed to clear history': _('清空历史失败')
+	};
+
+	if (code === 'E_NO_DATA')
+		return _('采集器尚未产生样本');
+
+	if (code === 'E_DB')
+		return db_errors[msg] || _('数据库操作失败');
+
+	if (code === 'E_PARAM') {
+		if (msg === 'invalid metrics')
+			return _('指标参数无效');
+		if (msg === 'invalid mounts')
+			return _('挂载点参数无效');
+		if (msg === 'invalid process filter')
+			return _('进程过滤条件无效');
+		if (msg === 'from/to must be valid epoch seconds and from < to')
+			return _('时间范围无效：起始时间必须早于结束时间');
+		if (msg === 'time span exceeds 366 days')
+			return _('时间范围不能超过 366 天');
+		if (msg === 'invalid resolution')
+			return _('分辨率无效');
+		if (msg === 'raw resolution is limited to 6 hours')
+			return _('原始分辨率最多查询 6 小时');
+		if (msg === '5m resolution is limited to 2 days')
+			return _('5 分钟分辨率最多查询 2 天');
+		if (msg === 'config object required')
+			return _('缺少配置对象');
+		if (msg === 'max_db_mb is smaller than the current database size')
+			return _('数据库上限不能小于当前数据库大小');
+		if (msg.indexOf(' out of range') >= 0) {
+			if (details && details.min != null && details.max != null)
+				return _('参数超出范围') + ' (' + details.min + '–' + details.max + ')';
+			return _('参数超出范围');
+		}
+		return _('参数无效');
+	}
+
+	return msg || code || _('请求失败');
+}
+
+function warning_text(warning) {
+	if (warning === 'E_ROOT_FREE_SPACE')
+		return _('根分区剩余空间不足数据库上限的 2 倍');
+	return '' + warning;
+}
+
 function fmt_input(ts) {
 	var d = new Date(ts * 1000);
 
@@ -746,7 +805,7 @@ function load_settings() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('读取设置失败：') + (res && res.error ? res.error.message : 'E_DB');
+				msg.textContent = _('读取设置失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}
@@ -864,7 +923,7 @@ function save_settings() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('保存失败：') + (res && res.error ? res.error.message : 'E_DB');
+				msg.textContent = _('保存失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}
@@ -875,7 +934,7 @@ function save_settings() {
 			msg.textContent = _('已保存。') + (res.restart ? _('采集服务已按新配置重启。') : '');
 			if (res.warnings && res.warnings.length) {
 				msg.className = 'sd-msg bad';
-				msg.textContent += ' ' + res.warnings.join(' ');
+				msg.textContent += ' ' + res.warnings.map(warning_text).join(' ');
 			}
 		}
 		update_status();
@@ -1001,7 +1060,7 @@ function run_query() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('查询失败：') + (res && res.error ? res.error.message : 'E_DB');
+				msg.textContent = _('查询失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			clear_data_views();
 			return;
@@ -1179,7 +1238,7 @@ function clear_history() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('清空失败：') + (res && res.error ? res.error.message : 'E_DB');
+				msg.textContent = _('清空失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}

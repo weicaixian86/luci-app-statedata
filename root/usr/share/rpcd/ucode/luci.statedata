@@ -721,7 +721,7 @@ function settings_set(request) {
 			root_free_kb = df[i].free_kb;
 
 	if (root_free_kb > 0 && effective_max * 1024 * 2 > root_free_kb)
-		push(warnings, '根分区剩余空间不足数据库上限的 2 倍');
+		push(warnings, 'E_ROOT_FREE_SPACE');
 
 	let ctx = cursor();
 	let need_restart = false;
