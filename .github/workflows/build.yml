@@ -128,10 +128,42 @@ jobs:
           fi
           cp "$src" "out/luci-app-statedata_${VERSION}-all.apk"
 
+          if find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-*.apk' | grep -q .; then
+            echo "::error::Unexpected luci-i18n-statedata package was produced."
+            find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-*.apk' || true
+            exit 1
+          fi
+
           for apk in out/*.apk; do
             (cd out && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")
           done
           ls -lh out
+
+      - name: Verify package contents
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          lmo="usr/lib/lua/luci/i18n/luci-app-statedata.zh-cn.lmo"
+          staged=$(find /tmp/sdk/build_dir -type f -path "*/.pkgdir/luci-app-statedata/$lmo" | head -n1)
+          if [ -z "$staged" ]; then
+            echo "::error::zh-cn lmo was not staged into the main package."
+            exit 1
+          fi
+
+          rm -rf /tmp/apkcheck
+          /tmp/sdk/staging_dir/host/bin/apk --allow-untrusted extract \
+            --destination /tmp/apkcheck "out/luci-app-statedata_${VERSION}-all.apk"
+          test -s "/tmp/apkcheck/$lmo" || {
+            echo "::error::zh-cn lmo is missing from the APK."
+            find /tmp/apkcheck -type f | sort | head -n50 || true
+            exit 1
+          }
+          test "$(find out -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1 || {
+            echo "::error::Expected exactly one APK."
+            exit 1
+          }
+          echo "package contents verified: $lmo"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

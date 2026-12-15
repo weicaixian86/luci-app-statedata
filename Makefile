@@ -19,6 +19,7 @@ PKG_NAME:=luci-app-statedata
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
+CONFLICTS:=luci-i18n-statedata-en luci-i18n-statedata-zh-cn
 
 # Simplified Chinese catalog is built into the main package; no i18n APK.
 define Package/luci-app-statedata/install_lib
