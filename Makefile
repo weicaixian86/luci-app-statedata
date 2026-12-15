@@ -23,7 +23,7 @@ PKG_LICENSE:=MIT
 # Simplified Chinese catalog is built into the main package; no i18n APK.
 define Package/luci-app-statedata/install_lib
 	$(INSTALL_DIR) $(1)$(LUCI_LIBRARYDIR)/i18n
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/i18n/luci-app-statedata.zh-cn.lmo $(1)$(LUCI_LIBRARYDIR)/i18n/luci-app-statedata.zh-cn.lmo
+	po2lmo $(CURDIR)/i18n/zh_Hans.po $(1)$(LUCI_LIBRARYDIR)/i18n/luci-app-statedata.zh-cn.lmo
 endef
 
 define Package/luci-app-statedata/postinst
@@ -39,10 +39,5 @@ exit 0
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
-
-define Build/Compile
-	$(INSTALL_DIR) $(PKG_BUILD_DIR)/i18n
-	po2lmo $(CURDIR)/i18n/zh_Hans.po $(PKG_BUILD_DIR)/i18n/luci-app-statedata.zh-cn.lmo
-endef
 
 # call BuildPackage - OpenWrt buildroot signature
