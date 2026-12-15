@@ -102,8 +102,6 @@ jobs:
           cat >> .config <<'EOF'
           # CONFIG_LUCI_CSSTIDY is not set
           # CONFIG_LUCI_SRCDIET is not set
-          CONFIG_PACKAGE_luci-i18n-statedata-en=m
-          CONFIG_PACKAGE_luci-i18n-statedata-zh-cn=m
           EOF
           make defconfig
 
@@ -113,7 +111,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
-            PKG_VERSION="$VERSION" PKG_PO_VERSION="$VERSION" \
+            PKG_VERSION="$VERSION" \
             LUCI_CSSTIDY= LUCI_SRCDIET=
 
       - name: Collect artifact
@@ -129,16 +127,6 @@ jobs:
             exit 1
           fi
           cp "$src" "out/luci-app-statedata_${VERSION}-all.apk"
-
-          en_src=$(find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-en-*.apk' | head -n1)
-          zh_src=$(find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-zh-cn-*.apk' | head -n1)
-          if [ -z "$en_src" ] || [ -z "$zh_src" ]; then
-            echo "::error::English or Simplified Chinese translation APK was not produced."
-            find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-*.apk' || true
-            exit 1
-          fi
-          cp "$en_src" out/
-          cp "$zh_src" out/
 
           for apk in out/*.apk; do
             (cd out && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")

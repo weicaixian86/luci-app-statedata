@@ -5,43 +5,43 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: zh_Hans\n"
 
-msgid " · 磁盘样本 "
+msgid " · disk samples "
 msgstr " · 磁盘样本 "
 
-msgid " · 进程样本 "
+msgid " · process samples "
 msgstr " · 进程样本 "
 
-msgid " 个匹配进程"
+msgid " matching processes"
 msgstr " 个匹配进程"
 
-msgid " 个时间点，分辨率 "
+msgid " data points, resolution "
 msgstr " 个时间点，分辨率 "
 
-msgid " 个进程（Top N 历史，进程 CPU 为单核 100% 口径）"
+msgid " processes (Top N history; process CPU is per-core, 100% = one core)"
 msgstr " 个进程（Top N 历史，进程 CPU 为单核 100% 口径）"
 
-msgid " 可用"
+msgid " free"
 msgstr " 可用"
 
-msgid " 条。"
+msgid " rows."
 msgstr " 条。"
 
-msgid " 条，磁盘 "
+msgid " rows, disk "
 msgstr " 条，磁盘 "
 
-msgid " 条，进程 "
+msgid " rows, process "
 msgstr " 条，进程 "
 
-msgid " 核 · Load "
+msgid " cores · Load "
 msgstr " 核 · Load "
 
-msgid " 秒前"
+msgid "s ago"
 msgstr " 秒前"
 
-msgid "1 小时"
+msgid "1 hour"
 msgstr "1 小时"
 
-msgid "5 分钟"
+msgid "5 minutes"
 msgstr "5 分钟"
 
 msgid "CPU"
@@ -50,449 +50,449 @@ msgstr "CPU"
 msgid "CPU %"
 msgstr "CPU %"
 
-msgid "CPU %（单核）"
+msgid "CPU % (per core)"
 msgstr "CPU %（单核）"
 
-msgid "CPU 使用率"
+msgid "CPU usage"
 msgstr "CPU 使用率"
 
-msgid "CPU 使用率（%）"
+msgid "CPU usage (%)"
 msgstr "CPU 使用率（%）"
 
-msgid "CPU、内存、磁盘与进程的实时与历史监控。时间为浏览器本地时区。"
+msgid "Real-time and historical monitoring of CPU, memory, disk and processes. Times use the browser local time zone."
 msgstr "CPU、内存、磁盘与进程的实时与历史监控。时间为浏览器本地时区。"
 
-msgid "PID / 名称 / 命令行，逗号分隔，最多 8 项"
+msgid "PID / name / command line, comma separated, up to 8 items"
 msgstr "PID / 名称 / 命令行，逗号分隔，最多 8 项"
 
-msgid "StateData 运行监控"
+msgid "StateData Monitor"
 msgstr "StateData 运行监控"
 
-msgid "StateData 页面"
+msgid "StateData page"
 msgstr "StateData 页面"
 
-msgid "Top CPU 进程（3–50）"
+msgid "Top CPU processes (3–50)"
 msgstr "Top CPU 进程（3–50）"
 
-msgid "Top 内存进程（3–50）"
+msgid "Top memory processes (3–50)"
 msgstr "Top 内存进程（3–50）"
 
-msgid "使用率"
+msgid "Usage"
 msgstr "使用率"
 
-msgid "保存失败。"
+msgid "Save failed."
 msgstr "保存失败。"
 
-msgid "保存失败："
+msgid "Save failed: "
 msgstr "保存失败："
 
-msgid "保存设置"
+msgid "Save settings"
 msgstr "保存设置"
 
-msgid "内存"
+msgid "Memory"
 msgstr "内存"
 
-msgid "内存 %"
+msgid "Memory %"
 msgstr "内存 %"
 
-msgid "内存 RSS"
+msgid "Memory RSS"
 msgstr "内存 RSS"
 
-msgid "内存使用率"
+msgid "Memory usage"
 msgstr "内存使用率"
 
-msgid "内存（KB）"
+msgid "Memory (KB)"
 msgstr "内存（KB）"
 
-msgid "分辨率"
+msgid "Resolution"
 msgstr "分辨率"
 
-msgid "列表已截断，仅显示 Top 进程"
+msgid "List truncated; showing top processes only"
 msgstr "列表已截断，仅显示 Top 进程"
 
-msgid "刷新"
+msgid "Refresh"
 msgstr "刷新"
 
-msgid "历史保留（天，1–365）"
+msgid "History retention (days, 1–365)"
 msgstr "历史保留（天，1–365）"
 
-msgid "历史查询"
+msgid "History query"
 msgstr "历史查询"
 
-msgid "原始"
+msgid "Raw"
 msgstr "原始"
 
-msgid "名称"
+msgid "Name"
 msgstr "名称"
 
-msgid "后端不可用"
+msgid "Backend unavailable"
 msgstr "后端不可用"
 
-msgid "后端请求失败，正在重试…"
+msgid "Backend request failed, retrying…"
 msgstr "后端请求失败，正在重试…"
 
-msgid "启用采集服务"
+msgid "Enable collector service"
 msgstr "启用采集服务"
 
-msgid "命令行"
+msgid "Command line"
 msgstr "命令行"
 
-msgid "图表初始化失败。"
+msgid "Chart initialization failed."
 msgstr "图表初始化失败。"
 
-msgid "图表组件未加载，请刷新页面重试。"
+msgid "Chart component not loaded; refresh the page and try again."
 msgstr "图表组件未加载，请刷新页面重试。"
 
-msgid "实时"
+msgid "Realtime"
 msgstr "实时"
 
-msgid "实时刷新间隔（秒，1–10）"
+msgid "Realtime refresh interval (seconds, 1–10)"
 msgstr "实时刷新间隔（秒，1–10）"
 
-msgid "已保存。"
+msgid "Saved."
 msgstr "已保存。"
 
-msgid "已清空历史：系统 "
+msgid "History cleared: system "
 msgstr "已清空历史：系统 "
 
-msgid "开始时间"
+msgid "Start time"
 msgstr "开始时间"
 
-msgid "当前进程总数"
+msgid "Current process count"
 msgstr "当前进程总数"
 
-msgid "挂载点"
+msgid "Mount point"
 msgstr "挂载点"
 
-msgid "挂载点使用率"
+msgid "Mount point usage"
 msgstr "挂载点使用率"
 
-msgid "按 CPU 排序"
+msgid "Sort by CPU"
 msgstr "按 CPU 排序"
 
-msgid "按 PID 排序"
+msgid "Sort by PID"
 msgstr "按 PID 排序"
 
-msgid "按内存排序"
+msgid "Sort by memory"
 msgstr "按内存排序"
 
-msgid "排序"
+msgid "Sort"
 msgstr "排序"
 
-msgid "数据"
+msgid "Data"
 msgstr "数据"
 
-msgid "数据库"
+msgid "Database"
 msgstr "数据库"
 
-msgid "数据库上限（MB，5–2048）"
+msgid "Database limit (MB, 5–2048)"
 msgstr "数据库上限（MB，5–2048）"
 
-msgid "数据库大小"
+msgid "Database size"
 msgstr "数据库大小"
 
-msgid "数据库："
+msgid "Database: "
 msgstr "数据库："
 
-msgid "时间"
+msgid "Time"
 msgstr "时间"
 
-msgid "显示 "
+msgid "Showing "
 msgstr "显示 "
 
-msgid "显示 0 / 0 个匹配进程"
+msgid "Showing 0 / 0 matching processes"
 msgstr "显示 0 / 0 个匹配进程"
 
-msgid "暂无"
+msgid "N/A"
 msgstr "暂无"
 
-msgid "暂无数据"
+msgid "No data"
 msgstr "暂无数据"
 
-msgid "暂时无法获取实时数据，正在重试…"
+msgid "Unable to fetch realtime data, retrying…"
 msgstr "暂时无法获取实时数据，正在重试…"
 
-msgid "最后采样："
+msgid "Last sample: "
 msgstr "最后采样："
 
-msgid "最大点数"
+msgid "Max points"
 msgstr "最大点数"
 
-msgid "最新 CPU %（单核）"
+msgid "Latest CPU % (per core)"
 msgstr "最新 CPU %（单核）"
 
-msgid "最新 RSS"
+msgid "Latest RSS"
 msgstr "最新 RSS"
 
-msgid "最近 5 分钟 CPU / 内存"
+msgid "CPU / memory, last 5 minutes"
 msgstr "最近 5 分钟 CPU / 内存"
 
-msgid "未匹配到进程历史；只有进入 Top N 的进程才会保存历史。"
+msgid "No matching process history; only processes in the Top N are saved."
 msgstr "未匹配到进程历史；只有进入 Top N 的进程才会保存历史。"
 
-msgid "未检测到挂载点。"
+msgid "No mount points detected."
 msgstr "未检测到挂载点。"
 
-msgid "未检测到根挂载点"
+msgid "Root mount point not detected"
 msgstr "未检测到根挂载点"
 
-msgid "查询"
+msgid "Query"
 msgstr "查询"
 
-msgid "查询失败。"
+msgid "Query failed."
 msgstr "查询失败。"
 
-msgid "查询失败："
+msgid "Query failed: "
 msgstr "查询失败："
 
-msgid "查询完成："
+msgid "Query complete: "
 msgstr "查询完成："
 
-msgid "根分区使用率"
+msgid "Root partition usage"
 msgstr "根分区使用率"
 
-msgid "根分区可用"
+msgid "Root partition free"
 msgstr "根分区可用"
 
-msgid "正在保存…"
+msgid "Saving…"
 msgstr "正在保存…"
 
-msgid "正在查询…"
+msgid "Querying…"
 msgstr "正在查询…"
 
-msgid "正在检测…"
+msgid "Detecting…"
 msgstr "正在检测…"
 
-msgid "正在清空…"
+msgid "Clearing…"
 msgstr "正在清空…"
 
-msgid "正在读取设置…"
+msgid "Loading settings…"
 msgstr "正在读取设置…"
 
-msgid "浏览器本地时间"
+msgid "Browser local time"
 msgstr "浏览器本地时间"
 
-msgid "清空历史"
+msgid "Clear history"
 msgstr "清空历史"
 
-msgid "清空失败。"
+msgid "Clear failed."
 msgstr "清空失败。"
 
-msgid "清空失败："
+msgid "Clear failed: "
 msgstr "清空失败："
 
-msgid "版本："
+msgid "Version: "
 msgstr "版本："
 
-msgid "状态"
+msgid "Status"
 msgstr "状态"
 
-msgid "留空表示全部"
+msgid "Leave empty for all"
 msgstr "留空表示全部"
 
-msgid "监控挂载点（逗号分隔）"
+msgid "Monitored mount points (comma separated)"
 msgstr "监控挂载点（逗号分隔）"
 
-msgid "确定清空全部历史数据？此操作不可恢复。"
+msgid "Clear all historical data? This cannot be undone."
 msgstr "确定清空全部历史数据？此操作不可恢复。"
 
-msgid "磁盘"
+msgid "Disk"
 msgstr "磁盘"
 
-msgid "磁盘使用率（%）"
+msgid "Disk usage (%)"
 msgstr "磁盘使用率（%）"
 
-msgid "等待数据"
+msgid "Waiting for data"
 msgstr "等待数据"
 
-msgid "系统样本 "
+msgid "System samples "
 msgstr "系统样本 "
 
-msgid "系统采样间隔（秒，10–300）"
+msgid "System sampling interval (seconds, 10–300)"
 msgstr "系统采样间隔（秒，10–300）"
 
-msgid "结束时间"
+msgid "End time"
 msgstr "结束时间"
 
-msgid "自动"
+msgid "Auto"
 msgstr "自动"
 
-msgid "至少选择一个指标。"
+msgid "Select at least one metric."
 msgstr "至少选择一个指标。"
 
-msgid "至少需要一个监控挂载点。"
+msgid "At least one mount point is required."
 msgstr "至少需要一个监控挂载点。"
 
-msgid "落盘间隔（秒，30–600）"
+msgid "Flush interval (seconds, 30–600)"
 msgstr "落盘间隔（秒，30–600）"
 
-msgid "设置"
+msgid "Settings"
 msgstr "设置"
 
-msgid "请选择有效的开始和结束时间。"
+msgid "Select a valid start and end time."
 msgstr "请选择有效的开始和结束时间。"
 
-msgid "读取设置失败。"
+msgid "Failed to load settings."
 msgstr "读取设置失败。"
 
-msgid "读取设置失败："
+msgid "Failed to load settings: "
 msgstr "读取设置失败："
 
-msgid "过滤名称 / 命令行 / PID"
+msgid "Filter name / command line / PID"
 msgstr "过滤名称 / 命令行 / PID"
 
-msgid "进程"
+msgid "Processes"
 msgstr "进程"
 
-msgid "进程 CPU（单核 100% 口径）"
+msgid "Process CPU (per-core, 100% = one core)"
 msgstr "进程 CPU（单核 100% 口径）"
 
-msgid "进程 RSS（KB）"
+msgid "Process RSS (KB)"
 msgstr "进程 RSS（KB）"
 
-msgid "进程历史摘要"
+msgid "Process history summary"
 msgstr "进程历史摘要"
 
-msgid "进程数"
+msgid "Process count"
 msgstr "进程数"
 
-msgid "进程过滤"
+msgid "Process filter"
 msgstr "进程过滤"
 
-msgid "进程采样间隔（秒，10–600）"
+msgid "Process sampling interval (seconds, 10–600)"
 msgstr "进程采样间隔（秒，10–600）"
 
-msgid "采样与保留"
+msgid "Sampling and retention"
 msgstr "采样与保留"
 
-msgid "采集器心跳已过期"
+msgid "Collector heartbeat expired"
 msgstr "采集器心跳已过期"
 
-msgid "采集器未运行"
+msgid "Collector not running"
 msgstr "采集器未运行"
 
-msgid "采集器运行中"
+msgid "Collector running"
 msgstr "采集器运行中"
 
-msgid "采集服务已按新配置重启。"
+msgid "Collector service restarted with new settings."
 msgstr "采集服务已按新配置重启。"
 
-msgid "重新读取"
+msgid "Reload"
 msgstr "重新读取"
 
-msgid "默认值：实时 2 秒 · 系统 30 秒 · 进程 60 秒 · 保留 30 天 · 200 MB"
+msgid "Defaults: realtime 2s · system 30s · process 60s · retention 30 days · 200 MB"
 msgstr "默认值：实时 2 秒 · 系统 30 秒 · 进程 60 秒 · 保留 30 天 · 200 MB"
 
-msgid "（已截断）"
+msgid " (truncated)"
 msgstr "（已截断）"
 
-msgid "WAL 大小"
+msgid "WAL size"
 msgstr "WAL 大小"
 
-msgid "WAL："
+msgid "WAL: "
 msgstr "WAL："
 
-msgid "PID："
+msgid "PID: "
 msgstr "PID："
 
-msgid "最早样本"
+msgid "Earliest sample"
 msgstr "最早样本"
 
-msgid "最新样本"
+msgid "Latest sample"
 msgstr "最新样本"
 
-msgid "最后错误："
+msgid "Last error: "
 msgstr "最后错误："
 
-msgid "预计可保存"
+msgid "Estimated retention"
 msgstr "预计可保存"
 
-msgid "天"
+msgid "d"
 msgstr "天"
 
-msgid "小时"
+msgid "h"
 msgstr "小时"
 
-msgid "分钟"
+msgid "min"
 msgstr "分钟"
 
-msgid "约"
+msgid "~"
 msgstr "约"
 
-msgid "运行："
+msgid "Uptime: "
 msgstr "运行："
 
-msgid "查询历史失败"
+msgid "Failed to query history"
 msgstr "查询历史失败"
 
-msgid "查询 CPU 历史失败"
+msgid "Failed to query CPU history"
 msgstr "查询 CPU 历史失败"
 
-msgid "查询内存历史失败"
+msgid "Failed to query memory history"
 msgstr "查询内存历史失败"
 
-msgid "查询磁盘历史失败"
+msgid "Failed to query disk history"
 msgstr "查询磁盘历史失败"
 
-msgid "查询进程历史失败"
+msgid "Failed to query process history"
 msgstr "查询进程历史失败"
 
-msgid "保存配置失败"
+msgid "Failed to save configuration"
 msgstr "保存配置失败"
 
-msgid "读取数据库失败"
+msgid "Failed to read database"
 msgstr "读取数据库失败"
 
-msgid "清空历史失败"
+msgid "Failed to clear history"
 msgstr "清空历史失败"
 
-msgid "采集器尚未产生样本"
+msgid "Collector has not produced a sample yet"
 msgstr "采集器尚未产生样本"
 
-msgid "数据库操作失败"
+msgid "Database operation failed"
 msgstr "数据库操作失败"
 
-msgid "指标参数无效"
+msgid "Invalid metrics"
 msgstr "指标参数无效"
 
-msgid "挂载点参数无效"
+msgid "Invalid mount points"
 msgstr "挂载点参数无效"
 
-msgid "进程过滤条件无效"
+msgid "Invalid process filter"
 msgstr "进程过滤条件无效"
 
-msgid "时间范围无效：起始时间必须早于结束时间"
+msgid "Invalid time range: start time must be before end time"
 msgstr "时间范围无效：起始时间必须早于结束时间"
 
-msgid "时间范围不能超过 366 天"
+msgid "Time range cannot exceed 366 days"
 msgstr "时间范围不能超过 366 天"
 
-msgid "分辨率无效"
+msgid "Invalid resolution"
 msgstr "分辨率无效"
 
-msgid "原始分辨率最多查询 6 小时"
+msgid "Raw resolution is limited to 6 hours"
 msgstr "原始分辨率最多查询 6 小时"
 
-msgid "5 分钟分辨率最多查询 2 天"
+msgid "5-minute resolution is limited to 2 days"
 msgstr "5 分钟分辨率最多查询 2 天"
 
-msgid "缺少配置对象"
+msgid "Configuration object is missing"
 msgstr "缺少配置对象"
 
-msgid "数据库上限不能小于当前数据库大小"
+msgid "Database limit cannot be smaller than the current database size"
 msgstr "数据库上限不能小于当前数据库大小"
 
-msgid "参数超出范围"
+msgid "Parameter out of range"
 msgstr "参数超出范围"
 
-msgid "参数无效"
+msgid "Invalid parameter"
 msgstr "参数无效"
 
-msgid "请求失败"
+msgid "Request failed"
 msgstr "请求失败"
 
-msgid "根分区剩余空间不足数据库上限的 2 倍"
+msgid "Root free space is less than twice the database limit"
 msgstr "根分区剩余空间不足数据库上限的 2 倍"
 
-msgid "采集器报告错误"
+msgid "Collector reported an error"
 msgstr "采集器报告错误"

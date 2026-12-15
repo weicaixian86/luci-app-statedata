@@ -9,7 +9,7 @@
 - **数据**：按时间范围查询 CPU、内存、磁盘、进程历史曲线；支持原始 / 5 分钟 / 1 小时分辨率和进程过滤。
 - **存储**：SQLite（WAL）保存在 `/etc/statedata/statedata.db`，默认保留 30 天、上限 200 MB，超出自动清理最旧数据。
 - **进程口径**：进程 CPU 为单核 100% 口径，多核进程可超过 100%；历史只保存进入 Top CPU 或 Top 内存的进程。
-- **语言**：界面默认简体中文；发布产物同时提供 `luci-i18n-statedata-en` 英文包与 `luci-i18n-statedata-zh-cn` 简中包。
+- **语言**：源码英文字符串；简体中文由主包内置的 `luci-app-statedata.zh-cn.lmo` 提供，随系统/浏览器语言切换，不再单独发布 i18n 包。
 
 ## 依赖
 
@@ -25,14 +25,12 @@
   - `Release tag`：必填，填写 `v0.0.1` 或 `0.0.1`，生成对应标签。
   - `Release description`：可留空；留空时 Release 正文只显示编译时间。
   - `发布为预发布（Pre-release）`：按需勾选。
-- Release 资产：主程序 `luci-app-statedata_<版本>-all.apk`、英文包 `luci-i18n-statedata-en-<版本>.apk`、简中包 `luci-i18n-statedata-zh-cn-<版本>.apk`，以及各自 SHA256。
+- Release 资产：仅主程序 `luci-app-statedata_<版本>-all.apk` 与其 SHA256；简体中文已内置，不再发布 i18n 包。
 
 ## 安装
 
 ```sh
 apk add --allow-untrusted luci-app-statedata_<版本>-all.apk
-# 可选：安装英文界面翻译包
-apk add --allow-untrusted luci-i18n-statedata-en-<版本>.apk
 /etc/init.d/rpcd reload
 ```
 

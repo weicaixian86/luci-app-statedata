@@ -20,9 +20,11 @@ PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 
-# English is not listed in luci.mk's built-in languages; declare it so the
-# English catalog is emitted as luci-i18n-statedata-en.
-LUCI_LANG.en:=English (English)
+# Simplified Chinese catalog is built into the main package; no i18n APK.
+define Package/luci-app-statedata/install_lib
+	$(INSTALL_DIR) $(1)$(LUCI_LIBRARYDIR)/i18n
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/i18n/luci-app-statedata.zh-cn.lmo $(1)$(LUCI_LIBRARYDIR)/i18n/luci-app-statedata.zh-cn.lmo
+endef
 
 define Package/luci-app-statedata/postinst
 #!/bin/sh
@@ -37,5 +39,10 @@ exit 0
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
+
+define Build/Compile
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/i18n
+	po2lmo $(CURDIR)/i18n/zh_Hans.po $(PKG_BUILD_DIR)/i18n/luci-app-statedata.zh-cn.lmo
+endef
 
 # call BuildPackage - OpenWrt buildroot signature

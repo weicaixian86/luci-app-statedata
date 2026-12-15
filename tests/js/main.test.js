@@ -38,18 +38,18 @@ const factory = new Function(
 
 const api = factory(view, rpc, uci, _, E, window_stub, document_stub);
 
-assert.strictEqual(api.api_error_text({ code: 'E_PARAM', message: 'invalid metrics' }), '指标参数无效');
+assert.strictEqual(api.api_error_text({ code: 'E_PARAM', message: 'invalid metrics' }), 'Invalid metrics');
 assert.strictEqual(
 	api.api_error_text({ code: 'E_PARAM', message: 'retention_days out of range', details: { min: 1, max: 365 } }),
-	'参数超出范围 (1–365)'
+	'Parameter out of range (1–365)'
 );
-assert.strictEqual(api.api_error_text({ code: 'E_DB', message: 'failed to query history' }), '查询历史失败');
-assert.strictEqual(api.api_error_text({ code: 'E_NO_DATA', message: 'collector has not produced a sample yet' }), '采集器尚未产生样本');
+assert.strictEqual(api.api_error_text({ code: 'E_DB', message: 'failed to query history' }), 'Failed to query history');
+assert.strictEqual(api.api_error_text({ code: 'E_NO_DATA', message: 'collector has not produced a sample yet' }), 'Collector has not produced a sample yet');
 assert.strictEqual(api.api_error_text({ code: 'E_OTHER', message: 'boom' }), 'boom');
-assert.strictEqual(api.api_error_text(null), '请求失败');
-assert.strictEqual(api.warning_text('E_ROOT_FREE_SPACE'), '根分区剩余空间不足数据库上限的 2 倍');
+assert.strictEqual(api.api_error_text(null), 'Request failed');
+assert.strictEqual(api.warning_text('E_ROOT_FREE_SPACE'), 'Root free space is less than twice the database limit');
 assert.strictEqual(api.warning_text('legacy warning'), 'legacy warning');
-assert.strictEqual(api.fmt_uptime(90061), '1 天 1 小时');
+assert.strictEqual(api.fmt_uptime(90061), '1 d 1 h');
 assert.strictEqual(api.fmt_uptime(-1), '—');
 assert.strictEqual(api.fmt_kb(1024), '1.0 MB');
 assert.strictEqual(api.fmt_bytes(1024), '1.0 KB');

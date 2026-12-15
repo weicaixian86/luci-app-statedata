@@ -92,11 +92,11 @@ function fmt_ts(ts) {
 	var d;
 
 	if (!ts)
-		return _('暂无');
+		return _('N/A');
 
 	d = new Date(ts * 1000);
 	if (isNaN(d.getTime()))
-		return _('暂无');
+		return _('N/A');
 
 	return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
 		' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
@@ -113,10 +113,10 @@ function fmt_uptime(seconds) {
 	var m = Math.floor((n % 3600) / 60);
 
 	if (d > 0)
-		return d + ' ' + _('天') + ' ' + h + ' ' + _('小时');
+		return d + ' ' + _('d') + ' ' + h + ' ' + _('h');
 	if (h > 0)
-		return h + ' ' + _('小时') + ' ' + m + ' ' + _('分钟');
-	return m + ' ' + _('分钟');
+		return h + ' ' + _('h') + ' ' + m + ' ' + _('min');
+	return m + ' ' + _('min');
 }
 
 function api_error_text(err) {
@@ -124,57 +124,57 @@ function api_error_text(err) {
 	var msg = err && err.message ? '' + err.message : '';
 	var details = err && err.details;
 	var db_errors = {
-		'failed to query history': _('查询历史失败'),
-		'failed to query CPU history': _('查询 CPU 历史失败'),
-		'failed to query memory history': _('查询内存历史失败'),
-		'failed to query disk history': _('查询磁盘历史失败'),
-		'failed to query process history': _('查询进程历史失败'),
-		'failed to save UCI configuration': _('保存配置失败'),
-		'failed to read database': _('读取数据库失败'),
-		'failed to clear history': _('清空历史失败')
+		'failed to query history': _('Failed to query history'),
+		'failed to query CPU history': _('Failed to query CPU history'),
+		'failed to query memory history': _('Failed to query memory history'),
+		'failed to query disk history': _('Failed to query disk history'),
+		'failed to query process history': _('Failed to query process history'),
+		'failed to save UCI configuration': _('Failed to save configuration'),
+		'failed to read database': _('Failed to read database'),
+		'failed to clear history': _('Failed to clear history')
 	};
 
 	if (code === 'E_NO_DATA')
-		return _('采集器尚未产生样本');
+		return _('Collector has not produced a sample yet');
 
 	if (code === 'E_DB')
-		return db_errors[msg] || _('数据库操作失败');
+		return db_errors[msg] || _('Database operation failed');
 
 	if (code === 'E_PARAM') {
 		if (msg === 'invalid metrics')
-			return _('指标参数无效');
+			return _('Invalid metrics');
 		if (msg === 'invalid mounts')
-			return _('挂载点参数无效');
+			return _('Invalid mount points');
 		if (msg === 'invalid process filter')
-			return _('进程过滤条件无效');
+			return _('Invalid process filter');
 		if (msg === 'from/to must be valid epoch seconds and from < to')
-			return _('时间范围无效：起始时间必须早于结束时间');
+			return _('Invalid time range: start time must be before end time');
 		if (msg === 'time span exceeds 366 days')
-			return _('时间范围不能超过 366 天');
+			return _('Time range cannot exceed 366 days');
 		if (msg === 'invalid resolution')
-			return _('分辨率无效');
+			return _('Invalid resolution');
 		if (msg === 'raw resolution is limited to 6 hours')
-			return _('原始分辨率最多查询 6 小时');
+			return _('Raw resolution is limited to 6 hours');
 		if (msg === '5m resolution is limited to 2 days')
-			return _('5 分钟分辨率最多查询 2 天');
+			return _('5-minute resolution is limited to 2 days');
 		if (msg === 'config object required')
-			return _('缺少配置对象');
+			return _('Configuration object is missing');
 		if (msg === 'max_db_mb is smaller than the current database size')
-			return _('数据库上限不能小于当前数据库大小');
+			return _('Database limit cannot be smaller than the current database size');
 		if (msg.indexOf(' out of range') >= 0) {
 			if (details && details.min != null && details.max != null)
-				return _('参数超出范围') + ' (' + details.min + '–' + details.max + ')';
-			return _('参数超出范围');
+				return _('Parameter out of range') + ' (' + details.min + '–' + details.max + ')';
+			return _('Parameter out of range');
 		}
-		return _('参数无效');
+		return _('Invalid parameter');
 	}
 
-	return msg || code || _('请求失败');
+	return msg || code || _('Request failed');
 }
 
 function warning_text(warning) {
 	if (warning === 'E_ROOT_FREE_SPACE')
-		return _('根分区剩余空间不足数据库上限的 2 倍');
+		return _('Root free space is less than twice the database limit');
 	return '' + warning;
 }
 
@@ -430,7 +430,7 @@ function make_chart(key, el, series, data, height) {
 	destroy_chart(key);
 
 	if (typeof uPlot === 'undefined') {
-		el.textContent = _('图表组件未加载，请刷新页面重试。');
+		el.textContent = _('Chart component not loaded; refresh the page and try again.');
 		return null;
 	}
 
@@ -458,14 +458,14 @@ function make_chart(key, el, series, data, height) {
 		],
 		legend: { show: true, live: true },
 		cursor: { drag: { x: true, y: false } },
-		series: [ { label: _('时间') } ].concat(series)
+		series: [ { label: _('Time') } ].concat(series)
 	};
 
 	try {
 		state.charts[key] = new uPlot(opts, data, el);
 	}
 	catch (e) {
-		el.textContent = _('图表初始化失败。');
+		el.textContent = _('Chart initialization failed.');
 		return null;
 	}
 
@@ -517,7 +517,7 @@ function poll_realtime() {
 		if (!res || res.error || res.ts == null) {
 			state.failures++;
 			if (state.refs.realtime_msg)
-				state.refs.realtime_msg.textContent = _('暂时无法获取实时数据，正在重试…');
+				state.refs.realtime_msg.textContent = _('Unable to fetch realtime data, retrying…');
 			schedule_poll(Math.min(30000, state.realtimeInterval * 1000 * Math.pow(2, Math.min(state.failures, 4))));
 			return;
 		}
@@ -529,7 +529,7 @@ function poll_realtime() {
 		state.inflight = false;
 		state.failures++;
 		if (state.refs.realtime_msg)
-			state.refs.realtime_msg.textContent = _('后端请求失败，正在重试…');
+			state.refs.realtime_msg.textContent = _('Backend request failed, retrying…');
 		schedule_poll(Math.min(30000, state.realtimeInterval * 1000 * Math.pow(2, Math.min(state.failures, 4))));
 	});
 }
@@ -551,7 +551,7 @@ function apply_live(res) {
 	if (state.refs.kpi_cpu)
 		state.refs.kpi_cpu.textContent = fmt_pct(cpu.usage);
 	if (state.refs.kpi_cpu_hint)
-		state.refs.kpi_cpu_hint.textContent = (cpu.cores || 1) + _(' 核 · Load ') +
+		state.refs.kpi_cpu_hint.textContent = (cpu.cores || 1) + _(' cores · Load ') +
 			(Number(cpu.load1) || 0).toFixed(2);
 
 	if (state.refs.kpi_mem)
@@ -564,15 +564,15 @@ function apply_live(res) {
 		state.refs.kpi_disk.textContent = rootDisk ? fmt_pct(rootDisk.used_pct) : '—';
 	if (state.refs.kpi_disk_hint)
 		state.refs.kpi_disk_hint.textContent = rootDisk
-			? fmt_kb(rootDisk.free_kb) + _(' 可用')
-			: _('未检测到根挂载点');
+			? fmt_kb(rootDisk.free_kb) + _(' free')
+			: _('Root mount point not detected');
 
 	if (state.refs.kpi_proc)
 		state.refs.kpi_proc.textContent = res.proc_count != null ? '' + res.proc_count : '—';
 	if (state.refs.kpi_proc_hint)
 		state.refs.kpi_proc_hint.textContent = res.truncated
-			? _('列表已截断，仅显示 Top 进程')
-			: _('当前进程总数');
+			? _('List truncated; showing top processes only')
+			: _('Current process count');
 
 	render_disks(disks);
 	state.liveProcesses = res.processes || [];
@@ -587,15 +587,15 @@ function apply_live(res) {
 	if (state.refs.status_dot && state.refs.status_text) {
 		if (res.stale || res.status === 'stale') {
 			state.refs.status_dot.className = 'sd-dot warn';
-			state.refs.status_text.textContent = _('采集器心跳已过期');
+			state.refs.status_text.textContent = _('Collector heartbeat expired');
 		}
 		else if (res.status === 'error' || res.error) {
 			state.refs.status_dot.className = 'sd-dot warn';
-			state.refs.status_text.textContent = _('采集器报告错误');
+			state.refs.status_text.textContent = _('Collector reported an error');
 		}
 		else {
 			state.refs.status_dot.className = 'sd-dot ok';
-			state.refs.status_text.textContent = _('采集器运行中');
+			state.refs.status_text.textContent = _('Collector running');
 		}
 	}
 	if (state.refs.status_last)
@@ -643,7 +643,7 @@ function update_realtime_chart() {
 
 	make_chart('realtime', el, [
 		{ label: _('CPU %'), stroke: COLORS[0], width: 2, spanGaps: true },
-		{ label: _('内存 %'), stroke: COLORS[1], width: 2, spanGaps: true }
+		{ label: _('Memory %'), stroke: COLORS[1], width: 2, spanGaps: true }
 	], data, 230);
 }
 
@@ -657,7 +657,7 @@ function render_disks(disks) {
 		box.removeChild(box.firstChild);
 
 	if (!disks.length) {
-		box.appendChild(E('div', { 'class': 'sd-muted' }, _('未检测到挂载点。')));
+		box.appendChild(E('div', { 'class': 'sd-muted' }, _('No mount points detected.')));
 		return;
 	}
 
@@ -671,7 +671,7 @@ function render_disks(disks) {
 				})
 			]),
 			E('span', { 'class': 'sd-disk-text' }, fmt_pct(d.used_pct) + ' · ' +
-				fmt_kb(d.free_kb) + _(' 可用'))
+				fmt_kb(d.free_kb) + _(' free'))
 		]));
 	});
 }
@@ -722,12 +722,12 @@ function render_processes() {
 	});
 
 	if (count)
-		count.textContent = _('显示 ') + shown + ' / ' + list.length + _(' 个匹配进程');
+		count.textContent = _('Showing ') + shown + ' / ' + list.length + _(' matching processes');
 }
 
 function update_status() {
 	if (state.refs.status_text)
-		state.refs.status_text.textContent = _('正在检测…');
+		state.refs.status_text.textContent = _('Detecting…');
 	if (state.refs.status_dot)
 		state.refs.status_dot.className = 'sd-dot warn';
 
@@ -740,12 +740,12 @@ function update_status() {
 			state.refs.status_dot.className = 'sd-dot ' + (fresh ? 'ok' : (last ? 'warn' : 'bad'));
 		if (state.refs.status_text)
 			state.refs.status_text.textContent = fresh
-				? _('采集器运行中')
-				: (last ? _('采集器心跳已过期') : _('采集器未运行'));
+				? _('Collector running')
+				: (last ? _('Collector heartbeat expired') : _('Collector not running'));
 		if (state.refs.status_last)
 			state.refs.status_last.textContent = last
-				? fmt_ts(last) + (age !== null ? ' · ' + age + _(' 秒前') : '')
-				: _('暂无数据');
+				? fmt_ts(last) + (age !== null ? ' · ' + age + _('s ago') : '')
+				: _('No data');
 		if (state.refs.status_version)
 			state.refs.status_version.textContent = res.version || '—';
 		if (state.refs.status_db)
@@ -766,14 +766,14 @@ function update_status() {
 			state.refs.status_latest.textContent = fmt_ts(res.latest);
 		if (state.refs.status_counts) {
 			var c = res.counts || {};
-			state.refs.status_counts.textContent = _('系统样本 ') + (c.samples || 0) +
-				_(' · 磁盘样本 ') + (c.disk || 0) + _(' · 进程样本 ') + (c.process || 0);
+			state.refs.status_counts.textContent = _('System samples ') + (c.samples || 0) +
+				_(' · disk samples ') + (c.disk || 0) + _(' · process samples ') + (c.process || 0);
 		}
 	}).catch(function() {
 		if (state.refs.status_dot)
 			state.refs.status_dot.className = 'sd-dot bad';
 		if (state.refs.status_text)
-			state.refs.status_text.textContent = _('后端不可用');
+			state.refs.status_text.textContent = _('Backend unavailable');
 		if (state.refs.status_last)
 			state.refs.status_last.textContent = '—';
 		if (state.refs.status_version)
@@ -796,7 +796,7 @@ function load_settings() {
 
 	if (msg) {
 		msg.className = 'sd-msg';
-		msg.textContent = _('正在读取设置…');
+		msg.textContent = _('Loading settings…');
 	}
 
 	return callSettingsGet().then(function(res) {
@@ -805,7 +805,7 @@ function load_settings() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('读取设置失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
+				msg.textContent = _('Failed to load settings: ') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}
@@ -821,7 +821,7 @@ function load_settings() {
 		state.settingsLoading = false;
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('读取设置失败。');
+			msg.textContent = _('Failed to load settings.');
 		}
 	});
 }
@@ -868,19 +868,19 @@ function fill_settings(res) {
 		state.refs.set_latest.textContent = fmt_ts(res.latest);
 	if (state.refs.set_estimate)
 		state.refs.set_estimate.textContent = res.estimated_days != null
-			? _('约') + ' ' + res.estimated_days + ' ' + _('天') : '—';
+			? _('~') + ' ' + res.estimated_days + ' ' + _('d') : '—';
 
 	var list = state.refs.mount_list;
 	if (list) {
 		while (list.firstChild)
 			list.removeChild(list.firstChild);
 		(res.mounts || []).forEach(function(m) {
-			list.appendChild(E('option', { 'value': m.mount }, m.mount + ' · ' + fmt_kb(m.free_kb) + _(' 可用')));
+			list.appendChild(E('option', { 'value': m.mount }, m.mount + ' · ' + fmt_kb(m.free_kb) + _(' free')));
 		});
 	}
 
 	if (state.refs.set_defaults)
-		state.refs.set_defaults.textContent = _('默认值：实时 2 秒 · 系统 30 秒 · 进程 60 秒 · 保留 30 天 · 200 MB');
+		state.refs.set_defaults.textContent = _('Defaults: realtime 2s · system 30s · process 60s · retention 30 days · 200 MB');
 }
 
 function read_int(name, fallback) {
@@ -909,21 +909,21 @@ function save_settings() {
 	if (!config.mounts.length) {
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('至少需要一个监控挂载点。');
+			msg.textContent = _('At least one mount point is required.');
 		}
 		return;
 	}
 
 	if (msg) {
 		msg.className = 'sd-msg';
-		msg.textContent = _('正在保存…');
+		msg.textContent = _('Saving…');
 	}
 
 	callSettingsSet(config).then(function(res) {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('保存失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
+				msg.textContent = _('Save failed: ') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}
@@ -931,7 +931,7 @@ function save_settings() {
 		state.realtimeInterval = Number(res.config.realtime_interval) || 2;
 		if (msg) {
 			msg.className = 'sd-msg ok';
-			msg.textContent = _('已保存。') + (res.restart ? _('采集服务已按新配置重启。') : '');
+			msg.textContent = _('Saved.') + (res.restart ? _('Collector service restarted with new settings.') : '');
 			if (res.warnings && res.warnings.length) {
 				msg.className = 'sd-msg bad';
 				msg.textContent += ' ' + res.warnings.map(warning_text).join(' ');
@@ -941,7 +941,7 @@ function save_settings() {
 	}).catch(function() {
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('保存失败。');
+			msg.textContent = _('Save failed.');
 		}
 	});
 }
@@ -1025,7 +1025,7 @@ function run_query() {
 	if (!from || !to || from >= to) {
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('请选择有效的开始和结束时间。');
+			msg.textContent = _('Select a valid start and end time.');
 		}
 		return;
 	}
@@ -1033,7 +1033,7 @@ function run_query() {
 	if (!metrics.length) {
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('至少选择一个指标。');
+			msg.textContent = _('Select at least one metric.');
 		}
 		return;
 	}
@@ -1041,7 +1041,7 @@ function run_query() {
 	state.queryBusy = true;
 	if (msg) {
 		msg.className = 'sd-msg';
-		msg.textContent = _('正在查询…');
+		msg.textContent = _('Querying…');
 	}
 
 	update_url({
@@ -1060,7 +1060,7 @@ function run_query() {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('查询失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
+				msg.textContent = _('Query failed: ') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			clear_data_views();
 			return;
@@ -1068,8 +1068,8 @@ function run_query() {
 
 		if (msg) {
 			msg.className = 'sd-msg ok';
-			msg.textContent = _('查询完成：') + res.timestamps.length + _(' 个时间点，分辨率 ') + res.resolution +
-				(res.truncated ? _('（已截断）') : '');
+			msg.textContent = _('Query complete: ') + res.timestamps.length + _(' data points, resolution ') + res.resolution +
+				(res.truncated ? _(' (truncated)') : '');
 		}
 
 		render_data(res);
@@ -1077,7 +1077,7 @@ function run_query() {
 		state.queryBusy = false;
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('查询失败。');
+			msg.textContent = _('Query failed.');
 		}
 	});
 }
@@ -1141,7 +1141,7 @@ function render_data(res) {
 		var memSeries = [];
 		var memData = [ ts ];
 		series.memory.forEach(function(s, idx) {
-			memSeries.push({ label: s.label || _('内存'), stroke: COLORS[idx % COLORS.length], width: 2, spanGaps: true });
+			memSeries.push({ label: s.label || _('Memory'), stroke: COLORS[idx % COLORS.length], width: 2, spanGaps: true });
 			memData.push(s.data || []);
 		});
 		make_chart('data_mem_chart', state.refs.data_mem_chart, memSeries, memData, 230);
@@ -1154,7 +1154,7 @@ function render_data(res) {
 		for (var mount in series.disk) {
 			var arr = series.disk[mount];
 			for (var j = 0; j < arr.length; j++) {
-				diskSeries.push({ label: mount + ' · ' + (arr[j].label || _('使用率')), stroke: COLORS[di % COLORS.length], width: 2, spanGaps: true });
+				diskSeries.push({ label: mount + ' · ' + (arr[j].label || _('Usage')), stroke: COLORS[di % COLORS.length], width: 2, spanGaps: true });
 				diskData.push(arr[j].data || []);
 				di++;
 			}
@@ -1205,12 +1205,12 @@ function render_data_processes(list) {
 
 	if (!list.length) {
 		if (note)
-			note.textContent = _('未匹配到进程历史；只有进入 Top N 的进程才会保存历史。');
+			note.textContent = _('No matching process history; only processes in the Top N are saved.');
 		return;
 	}
 
 	if (note)
-		note.textContent = _('显示 ') + list.length + _(' 个进程（Top N 历史，进程 CPU 为单核 100% 口径）');
+		note.textContent = _('Showing ') + list.length + _(' processes (Top N history; process CPU is per-core, 100% = one core)');
 
 	list.forEach(function(p) {
 		tbody.appendChild(E('tr', {}, [
@@ -1226,28 +1226,28 @@ function render_data_processes(list) {
 function clear_history() {
 	var msg = state.refs.data_msg;
 
-	if (!window.confirm(_('确定清空全部历史数据？此操作不可恢复。')))
+	if (!window.confirm(_('Clear all historical data? This cannot be undone.')))
 		return;
 
 	if (msg) {
 		msg.className = 'sd-msg';
-		msg.textContent = _('正在清空…');
+		msg.textContent = _('Clearing…');
 	}
 
 	callClear().then(function(res) {
 		if (!res || res.error) {
 			if (msg) {
 				msg.className = 'sd-msg bad';
-				msg.textContent = _('清空失败：') + (res && res.error ? api_error_text(res.error) : 'E_DB');
+				msg.textContent = _('Clear failed: ') + (res && res.error ? api_error_text(res.error) : 'E_DB');
 			}
 			return;
 		}
 
 		if (msg) {
 			msg.className = 'sd-msg ok';
-			msg.textContent = _('已清空历史：系统 ') + (res.deleted ? res.deleted.samples : 0) +
-				_(' 条，磁盘 ') + (res.deleted ? res.deleted.disk : 0) +
-				_(' 条，进程 ') + (res.deleted ? res.deleted.process : 0) + _(' 条。');
+			msg.textContent = _('History cleared: system ') + (res.deleted ? res.deleted.samples : 0) +
+				_(' rows, disk ') + (res.deleted ? res.deleted.disk : 0) +
+				_(' rows, process ') + (res.deleted ? res.deleted.process : 0) + _(' rows.');
 		}
 
 		update_status();
@@ -1255,7 +1255,7 @@ function clear_history() {
 	}).catch(function() {
 		if (msg) {
 			msg.className = 'sd-msg bad';
-			msg.textContent = _('清空失败。');
+			msg.textContent = _('Clear failed.');
 		}
 	});
 }
@@ -1277,17 +1277,17 @@ return view.extend({
 		var refs = state.refs;
 
 		refs.kpi_cpu = E('div', { 'class': 'sd-kpi-value' }, '—');
-		refs.kpi_cpu_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('等待数据'));
+		refs.kpi_cpu_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('Waiting for data'));
 		refs.kpi_mem = E('div', { 'class': 'sd-kpi-value' }, '—');
-		refs.kpi_mem_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('等待数据'));
+		refs.kpi_mem_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('Waiting for data'));
 		refs.kpi_disk = E('div', { 'class': 'sd-kpi-value' }, '—');
-		refs.kpi_disk_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('等待数据'));
+		refs.kpi_disk_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('Waiting for data'));
 		refs.kpi_proc = E('div', { 'class': 'sd-kpi-value' }, '—');
-		refs.kpi_proc_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('等待数据'));
+		refs.kpi_proc_hint = E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('Waiting for data'));
 
 		refs.status_dot = E('span', { 'class': 'sd-dot warn', 'aria-hidden': 'true' });
-		refs.status_text = E('strong', {}, _('正在检测…'));
-		refs.status_last = E('span', {}, _('暂无数据'));
+		refs.status_text = E('strong', {}, _('Detecting…'));
+		refs.status_last = E('span', {}, _('No data'));
 		refs.status_version = E('span', {}, '—');
 		refs.status_db = E('span', {}, '/etc/statedata/statedata.db');
 		refs.status_size = E('span', {}, '0 B');
@@ -1302,13 +1302,13 @@ return view.extend({
 		refs.chart_realtime = E('div', { 'id': 'sd-chart-realtime', 'class': 'sd-chart' });
 		refs.disks = E('div', { 'class': 'sd-disks' });
 		refs.realtime_msg = E('div', { 'class': 'sd-msg' }, '');
-		refs.proc_filter = E('input', { 'type': 'text', 'placeholder': _('过滤名称 / 命令行 / PID') });
+		refs.proc_filter = E('input', { 'type': 'text', 'placeholder': _('Filter name / command line / PID') });
 		refs.proc_sort = E('select', {}, [
-			E('option', { 'value': 'cpu' }, _('按 CPU 排序')),
-			E('option', { 'value': 'mem' }, _('按内存排序')),
-			E('option', { 'value': 'pid' }, _('按 PID 排序'))
+			E('option', { 'value': 'cpu' }, _('Sort by CPU')),
+			E('option', { 'value': 'mem' }, _('Sort by memory')),
+			E('option', { 'value': 'pid' }, _('Sort by PID'))
 		]);
-		refs.proc_count = E('div', { 'class': 'sd-muted' }, _('显示 0 / 0 个匹配进程'));
+		refs.proc_count = E('div', { 'class': 'sd-muted' }, _('Showing 0 / 0 matching processes'));
 		refs.proc_body = E('tbody', {});
 
 		refs.proc_filter.addEventListener('input', render_processes);
@@ -1322,42 +1322,42 @@ return view.extend({
 		}, [
 			E('div', { 'class': 'sd-grid' }, [
 				E('div', { 'class': 'sd-card sd-kpi' }, [
-					E('div', { 'class': 'sd-kpi-title' }, _('CPU 使用率')),
+					E('div', { 'class': 'sd-kpi-title' }, _('CPU usage')),
 					refs.kpi_cpu, refs.kpi_cpu_hint
 				]),
 				E('div', { 'class': 'sd-card sd-kpi' }, [
-					E('div', { 'class': 'sd-kpi-title' }, _('内存使用率')),
+					E('div', { 'class': 'sd-kpi-title' }, _('Memory usage')),
 					refs.kpi_mem, refs.kpi_mem_hint
 				]),
 				E('div', { 'class': 'sd-card sd-kpi' }, [
-					E('div', { 'class': 'sd-kpi-title' }, _('根分区使用率')),
+					E('div', { 'class': 'sd-kpi-title' }, _('Root partition usage')),
 					refs.kpi_disk, refs.kpi_disk_hint
 				]),
 				E('div', { 'class': 'sd-card sd-kpi' }, [
-					E('div', { 'class': 'sd-kpi-title' }, _('进程数')),
+					E('div', { 'class': 'sd-kpi-title' }, _('Process count')),
 					refs.kpi_proc, refs.kpi_proc_hint
 				])
 			]),
 			E('div', { 'class': 'sd-card sd-chart-card' }, [
 				E('div', { 'class': 'sd-chart-head' }, [
-					E('h3', { 'class': 'sd-panel-title' }, _('最近 5 分钟 CPU / 内存')),
-					E('span', { 'class': 'sd-chart-note sd-muted' }, _('浏览器本地时间'))
+					E('h3', { 'class': 'sd-panel-title' }, _('CPU / memory, last 5 minutes')),
+					E('span', { 'class': 'sd-chart-note sd-muted' }, _('Browser local time'))
 				]),
 				refs.chart_realtime,
 				refs.realtime_msg
 			]),
 			E('div', { 'class': 'sd-card' }, [
-				E('h3', { 'class': 'sd-panel-title' }, _('挂载点使用率')),
+				E('h3', { 'class': 'sd-panel-title' }, _('Mount point usage')),
 				refs.disks
 			]),
 			E('div', { 'class': 'sd-card' }, [
 				E('div', { 'class': 'sd-toolbar' }, [
 					E('div', { 'class': 'sd-field sd-wide' }, [
-						E('label', { 'for': 'sd-proc-filter' }, _('进程过滤')),
+						E('label', { 'for': 'sd-proc-filter' }, _('Process filter')),
 						refs.proc_filter
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', { 'for': 'sd-proc-sort' }, _('排序')),
+						E('label', { 'for': 'sd-proc-sort' }, _('Sort')),
 						refs.proc_sort
 					])
 				]),
@@ -1366,12 +1366,12 @@ return view.extend({
 						E('thead', {}, [
 							E('tr', {}, [
 								E('th', {}, 'PID'),
-								E('th', {}, _('名称')),
-								E('th', {}, _('命令行')),
-								E('th', {}, _('CPU %（单核）')),
-								E('th', {}, _('内存 RSS')),
-								E('th', {}, _('内存 %')),
-								E('th', {}, _('状态'))
+								E('th', {}, _('Name')),
+								E('th', {}, _('Command line')),
+								E('th', {}, _('CPU % (per core)')),
+								E('th', {}, _('Memory RSS')),
+								E('th', {}, _('Memory %')),
+								E('th', {}, _('Status'))
 							])
 						]),
 						refs.proc_body
@@ -1416,49 +1416,49 @@ return view.extend({
 					save_settings();
 				}
 			}, [
-				E('h3', { 'class': 'sd-panel-title' }, _('采样与保留')),
-				E('div', { 'class': 'sd-check' }, [ refs.set_enabled, E('label', {}, _('启用采集服务')) ]),
+				E('h3', { 'class': 'sd-panel-title' }, _('Sampling and retention')),
+				E('div', { 'class': 'sd-check' }, [ refs.set_enabled, E('label', {}, _('Enable collector service')) ]),
 				E('div', { 'class': 'sd-form' }, [
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('实时刷新间隔（秒，1–10）')), refs.set_realtime
+						E('label', {}, _('Realtime refresh interval (seconds, 1–10)')), refs.set_realtime
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('系统采样间隔（秒，10–300）')), refs.set_system
+						E('label', {}, _('System sampling interval (seconds, 10–300)')), refs.set_system
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('进程采样间隔（秒，10–600）')), refs.set_process
+						E('label', {}, _('Process sampling interval (seconds, 10–600)')), refs.set_process
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('落盘间隔（秒，30–600）')), refs.set_flush
+						E('label', {}, _('Flush interval (seconds, 30–600)')), refs.set_flush
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('历史保留（天，1–365）')), refs.set_retention
+						E('label', {}, _('History retention (days, 1–365)')), refs.set_retention
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('数据库上限（MB，5–2048）')), refs.set_maxdb
+						E('label', {}, _('Database limit (MB, 5–2048)')), refs.set_maxdb
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('Top CPU 进程（3–50）')), refs.set_topcpu
+						E('label', {}, _('Top CPU processes (3–50)')), refs.set_topcpu
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('Top 内存进程（3–50）')), refs.set_topmem
+						E('label', {}, _('Top memory processes (3–50)')), refs.set_topmem
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('监控挂载点（逗号分隔）')), refs.set_mounts, refs.mount_list
+						E('label', {}, _('Monitored mount points (comma separated)')), refs.set_mounts, refs.mount_list
 					])
 				]),
 				E('div', { 'class': 'sd-rows sd-settings-meta' }, [
-					row(_('数据库'), refs.set_db_path),
-					row(_('数据库大小'), refs.set_db_size),
-					row(_('WAL 大小'), refs.set_wal),
-					row(_('根分区可用'), refs.set_root_free),
-					row(_('最早样本'), refs.set_earliest),
-					row(_('最新样本'), refs.set_latest),
-					row(_('预计可保存'), refs.set_estimate)
+					row(_('Database'), refs.set_db_path),
+					row(_('Database size'), refs.set_db_size),
+					row(_('WAL size'), refs.set_wal),
+					row(_('Root partition free'), refs.set_root_free),
+					row(_('Earliest sample'), refs.set_earliest),
+					row(_('Latest sample'), refs.set_latest),
+					row(_('Estimated retention'), refs.set_estimate)
 				]),
 				refs.set_defaults,
 				E('div', { 'class': 'sd-actions' }, [
-					E('button', { 'type': 'submit', 'class': 'sd-btn sd-btn-primary' }, _('保存设置')),
+					E('button', { 'type': 'submit', 'class': 'sd-btn sd-btn-primary' }, _('Save settings')),
 					E('button', {
 						'type': 'button',
 						'class': 'sd-btn',
@@ -1466,7 +1466,7 @@ return view.extend({
 							ev.preventDefault();
 							load_settings();
 						}
-					}, _('重新读取'))
+					}, _('Reload'))
 				]),
 				refs.settings_msg
 			])
@@ -1479,14 +1479,14 @@ return view.extend({
 		refs.data_disk = E('input', { 'type': 'checkbox' });
 		refs.data_proc = E('input', { 'type': 'checkbox' });
 		refs.data_resolution = E('select', {}, [
-			E('option', { 'value': 'auto' }, _('自动')),
-			E('option', { 'value': 'raw' }, _('原始')),
-			E('option', { 'value': '5m' }, _('5 分钟')),
-			E('option', { 'value': '1h' }, _('1 小时'))
+			E('option', { 'value': 'auto' }, _('Auto')),
+			E('option', { 'value': 'raw' }, _('Raw')),
+			E('option', { 'value': '5m' }, _('5 minutes')),
+			E('option', { 'value': '1h' }, _('1 hour'))
 		]);
 		refs.data_limit = E('input', { 'type': 'number', 'min': '1', 'max': '5000', 'value': '2000' });
-		refs.data_mounts = E('input', { 'type': 'text', 'placeholder': _('留空表示全部') });
-		refs.data_process = E('input', { 'type': 'text', 'placeholder': _('PID / 名称 / 命令行，逗号分隔，最多 8 项') });
+		refs.data_mounts = E('input', { 'type': 'text', 'placeholder': _('Leave empty for all') });
+		refs.data_process = E('input', { 'type': 'text', 'placeholder': _('PID / name / command line, comma separated, up to 8 items') });
 		refs.data_msg = E('div', { 'class': 'sd-msg' }, '');
 		refs.data_proc_note = E('div', { 'class': 'sd-muted' }, '');
 		refs.data_proc_body = E('tbody', {});
@@ -1496,11 +1496,11 @@ return view.extend({
 		refs.data_disk_chart = E('div', { 'class': 'sd-chart' });
 		refs.data_proc_cpu_chart = E('div', { 'class': 'sd-chart' });
 		refs.data_proc_mem_chart = E('div', { 'class': 'sd-chart' });
-		refs.data_cpu_chart_card = chart_box('sd-data-cpu', _('CPU 使用率（%）'));
-		refs.data_mem_chart_card = chart_box('sd-data-mem', _('内存（KB）'));
-		refs.data_disk_chart_card = chart_box('sd-data-disk', _('磁盘使用率（%）'));
-		refs.data_proc_cpu_chart_card = chart_box('sd-data-proc-cpu', _('进程 CPU（单核 100% 口径）'));
-		refs.data_proc_mem_chart_card = chart_box('sd-data-proc-mem', _('进程 RSS（KB）'));
+		refs.data_cpu_chart_card = chart_box('sd-data-cpu', _('CPU usage (%)'));
+		refs.data_mem_chart_card = chart_box('sd-data-mem', _('Memory (KB)'));
+		refs.data_disk_chart_card = chart_box('sd-data-disk', _('Disk usage (%)'));
+		refs.data_proc_cpu_chart_card = chart_box('sd-data-proc-cpu', _('Process CPU (per-core, 100% = one core)'));
+		refs.data_proc_mem_chart_card = chart_box('sd-data-proc-mem', _('Process RSS (KB)'));
 		refs.data_cpu_chart_card.querySelector('.sd-chart').replaceWith(refs.data_cpu_chart);
 		refs.data_mem_chart_card.querySelector('.sd-chart').replaceWith(refs.data_mem_chart);
 		refs.data_disk_chart_card.querySelector('.sd-chart').replaceWith(refs.data_disk_chart);
@@ -1514,34 +1514,34 @@ return view.extend({
 			'aria-labelledby': 'sd-tab-data'
 		}, [
 			E('div', { 'class': 'sd-card' }, [
-				E('h3', { 'class': 'sd-panel-title' }, _('历史查询')),
+				E('h3', { 'class': 'sd-panel-title' }, _('History query')),
 				E('div', { 'class': 'sd-toolbar' }, [
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('开始时间')), refs.data_from
+						E('label', {}, _('Start time')), refs.data_from
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('结束时间')), refs.data_to
+						E('label', {}, _('End time')), refs.data_to
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('分辨率')), refs.data_resolution
+						E('label', {}, _('Resolution')), refs.data_resolution
 					]),
 					E('div', { 'class': 'sd-field' }, [
-						E('label', {}, _('最大点数')), refs.data_limit
+						E('label', {}, _('Max points')), refs.data_limit
 					]),
 					E('div', { 'class': 'sd-field sd-wide' }, [
-						E('label', {}, _('挂载点')), refs.data_mounts
+						E('label', {}, _('Mount point')), refs.data_mounts
 					]),
 					E('div', { 'class': 'sd-field sd-wide' }, [
-						E('label', {}, _('进程过滤')), refs.data_process
+						E('label', {}, _('Process filter')), refs.data_process
 					])
 				]),
 				E('div', { 'class': 'sd-actions' }, [
 					E('label', { 'class': 'sd-check' }, [ refs.data_cpu, _('CPU') ]),
-					E('label', { 'class': 'sd-check' }, [ refs.data_memory, _('内存') ]),
-					E('label', { 'class': 'sd-check' }, [ refs.data_disk, _('磁盘') ]),
-					E('label', { 'class': 'sd-check' }, [ refs.data_proc, _('进程') ]),
-					E('button', { 'type': 'button', 'class': 'sd-btn sd-btn-primary', 'click': function(ev) { ev.preventDefault(); run_query(); } }, _('查询')),
-					E('button', { 'type': 'button', 'class': 'sd-btn sd-btn-danger', 'click': function(ev) { ev.preventDefault(); clear_history(); } }, _('清空历史'))
+					E('label', { 'class': 'sd-check' }, [ refs.data_memory, _('Memory') ]),
+					E('label', { 'class': 'sd-check' }, [ refs.data_disk, _('Disk') ]),
+					E('label', { 'class': 'sd-check' }, [ refs.data_proc, _('Processes') ]),
+					E('button', { 'type': 'button', 'class': 'sd-btn sd-btn-primary', 'click': function(ev) { ev.preventDefault(); run_query(); } }, _('Query')),
+					E('button', { 'type': 'button', 'class': 'sd-btn sd-btn-danger', 'click': function(ev) { ev.preventDefault(); clear_history(); } }, _('Clear history'))
 				]),
 				refs.data_msg
 			]),
@@ -1551,17 +1551,17 @@ return view.extend({
 			refs.data_proc_cpu_chart_card,
 			refs.data_proc_mem_chart_card,
 			E('div', { 'class': 'sd-card' }, [
-				E('h3', { 'class': 'sd-panel-title' }, _('进程历史摘要')),
+				E('h3', { 'class': 'sd-panel-title' }, _('Process history summary')),
 				refs.data_proc_note,
 				E('div', { 'class': 'sd-table-wrap' }, [
 					E('table', { 'class': 'sd-table' }, [
 						E('thead', {}, [
 							E('tr', {}, [
 								E('th', {}, 'PID'),
-								E('th', {}, _('名称')),
-								E('th', {}, _('命令行')),
-								E('th', {}, _('最新 CPU %（单核）')),
-								E('th', {}, _('最新 RSS'))
+								E('th', {}, _('Name')),
+								E('th', {}, _('Command line')),
+								E('th', {}, _('Latest CPU % (per core)')),
+								E('th', {}, _('Latest RSS'))
 							])
 						]),
 						refs.data_proc_body
@@ -1573,16 +1573,16 @@ return view.extend({
 		root = E('div', { 'class': 'cbi-map sd-app' }, [
 			E('link', { 'rel': 'stylesheet', 'href': resource('statedata/uplot.min.css') }),
 			style_node(),
-			E('h2', {}, _('StateData 运行监控')),
-			E('p', { 'class': 'sd-lead' }, _('CPU、内存、磁盘与进程的实时与历史监控。时间为浏览器本地时区。')),
+			E('h2', {}, _('StateData Monitor')),
+			E('p', { 'class': 'sd-lead' }, _('Real-time and historical monitoring of CPU, memory, disk and processes. Times use the browser local time zone.')),
 			E('div', { 'class': 'sd-statusbar' }, [
 				E('div', { 'class': 'sd-status-main' }, [ refs.status_dot, refs.status_text ]),
 				E('div', { 'class': 'sd-status-meta' }, [
-					E('span', {}, [ _('最后采样：'), refs.status_last ]),
-					E('span', {}, [ _('版本：'), refs.status_version ]),
-					E('span', {}, [ _('PID：'), refs.status_pid, ' · ', _('运行：'), refs.status_uptime ]),
-					E('span', {}, [ _('数据库：'), refs.status_db, ' · ', refs.status_size, ' · ', _('WAL：'), refs.status_wal ]),
-					E('span', {}, [ _('最后错误：'), refs.status_error ]),
+					E('span', {}, [ _('Last sample: '), refs.status_last ]),
+					E('span', {}, [ _('Version: '), refs.status_version ]),
+					E('span', {}, [ _('PID: '), refs.status_pid, ' · ', _('Uptime: '), refs.status_uptime ]),
+					E('span', {}, [ _('Database: '), refs.status_db, ' · ', refs.status_size, ' · ', _('WAL: '), refs.status_wal ]),
+					E('span', {}, [ _('Last error: '), refs.status_error ]),
 					refs.status_counts
 				]),
 				E('span', { 'class': 'sd-spacer' }),
@@ -1595,12 +1595,12 @@ return view.extend({
 						if (!state.inflight)
 							poll_realtime();
 					}
-				}, _('刷新'))
+				}, _('Refresh'))
 			]),
-			E('div', { 'class': 'sd-tabs', 'role': 'tablist', 'aria-label': _('StateData 页面') }, [
-				tab_button('realtime', _('实时')),
-				tab_button('settings', _('设置')),
-				tab_button('data', _('数据'))
+			E('div', { 'class': 'sd-tabs', 'role': 'tablist', 'aria-label': _('StateData page') }, [
+				tab_button('realtime', _('Realtime')),
+				tab_button('settings', _('Settings')),
+				tab_button('data', _('Data'))
 			]),
 			realtime,
 			settings,
