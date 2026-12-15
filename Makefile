@@ -20,6 +20,10 @@ PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 
+# English is not listed in luci.mk's built-in languages; declare it so the
+# English catalog is emitted as luci-i18n-statedata-en.
+LUCI_LANG.en:=English (English)
+
 define Package/luci-app-statedata/postinst
 #!/bin/sh
 if [ -z "$${IPKG_INSTROOT}" ]; then
