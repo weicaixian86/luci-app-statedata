@@ -19,13 +19,14 @@ PKG_NAME:=luci-app-statedata
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
-CONFLICTS:=luci-i18n-statedata-en luci-i18n-statedata-zh-cn
 
 # Simplified Chinese catalog is built into the main package; no i18n APK.
-define Package/luci-app-statedata/install_lib
-	$(INSTALL_DIR) $(1)$(LUCI_LIBRARYDIR)/i18n
-	po2lmo $(CURDIR)/i18n/zh_Hans.po $(1)$(LUCI_LIBRARYDIR)/i18n/luci-app-statedata.zh-cn.lmo
+define statedata_lmo
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/root/usr/lib/lua/luci/i18n
+	$(STAGING_DIR_HOSTPKG)/bin/po2lmo $(CURDIR)/i18n/zh_Hans.po \
+		$(PKG_BUILD_DIR)/root/usr/lib/lua/luci/i18n/luci-app-statedata.zh-cn.lmo
 endef
+Hooks/Compile/Post += statedata_lmo
 
 define Package/luci-app-statedata/postinst
 #!/bin/sh
