@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 'use strict';
 
-import { readfile, writefile, rename, unlink, mkdir, chmod, stat, popen, readdir } from 'fs';
+import { readfile, writefile, rename, unlink, mkdir, chmod, stat, popen, lsdir } from 'fs';
 import { cursor } from 'uci';
 import { init, interval, signal, run, end } from 'uloop';
 
@@ -94,14 +94,14 @@ function round1(value) {
 	let v = num(value);
 	if (v < 0)
 		v = 0;
-	return int(v * 10 + 0.5) / 10;
+	return int(v * 10 + 0.5) / 10.0;
 }
 
 function round2(value) {
 	let v = num(value);
 	if (v < 0)
 		v = 0;
-	return int(v * 100 + 0.5) / 100;
+	return int(v * 100 + 0.5) / 100.0;
 }
 
 function clamp(value, lo, hi) {
@@ -231,11 +231,11 @@ function read_cpu() {
 
 		if (dt > 0 && dt < 1000000 && di >= 0 && du >= 0 && ds >= 0 && dio >= 0) {
 			delta = dt;
-			usage = clamp(100 * (1 - di / dt), 0, 100);
-			user_pct = clamp(100 * du / dt, 0, 100);
-			system_pct = clamp(100 * ds / dt, 0, 100);
-			iowait_pct = clamp(100 * dio / dt, 0, 100);
-			idle_pct = clamp(100 * di / dt, 0, 100);
+			usage = clamp(100.0 * (dt - di) / dt, 0, 100);
+			user_pct = clamp(100.0 * du / dt, 0, 100);
+			system_pct = clamp(100.0 * ds / dt, 0, 100);
+			iowait_pct = clamp(100.0 * dio / dt, 0, 100);
+			idle_pct = clamp(100.0 * di / dt, 0, 100);
 			valid = true;
 		}
 	}
@@ -344,7 +344,7 @@ function read_disks() {
 			continue;
 
 		let total = int(m[2]), used = int(m[3]), free = int(m[4]);
-		let pct = total > 0 ? round1(100 * used / total) : 0;
+		let pct = total > 0 ? round1(100.0 * used / total) : 0;
 
 		push(rows, {
 			mount: mount,
@@ -370,7 +370,7 @@ function read_processes(cpu, mem) {
 	}
 
 	try {
-		names = readdir('/proc');
+		names = lsdir('/proc');
 	}
 	catch (e) {
 		return { list: [], live: [], truncated: false, count: 0 };
@@ -410,7 +410,7 @@ function read_processes(cpu, mem) {
 		if (prev != null && proc_delta > 0) {
 			let d = ticks - prev;
 			if (d > 0)
-				cpu_pct = clamp(100 * d * cpu.cores / proc_delta, 0, 100 * cpu.cores);
+				cpu_pct = clamp(100.0 * d * cpu.cores / proc_delta, 0, 100 * cpu.cores);
 		}
 
 		let comm = readfile(base + '/comm');
@@ -419,7 +419,7 @@ function read_processes(cpu, mem) {
 		let cmd = '';
 
 		if (rawcmd != null)
-			cmd = trim(replace(rawcmd, chr(0), ' '));
+			cmd = trim(join(' ', split(rawcmd, chr(0))));
 
 		if (cmd == '')
 			cmd = '[' + pname + ']';
@@ -430,7 +430,7 @@ function read_processes(cpu, mem) {
 		let statm = readfile(base + '/statm');
 		let sm = statm != null ? match(statm, /^(\d+)\s+(\d+)/) : null;
 		let rss_kb = sm != null ? int(sm[2]) * 4 : 0;
-		let mem_pct = mem != null && mem.total > 0 ? round2(100 * rss_kb / mem.total) : 0;
+		let mem_pct = mem != null && mem.total > 0 ? round2(100.0 * rss_kb / mem.total) : 0;
 
 		next[key] = ticks;
 		push(list, {

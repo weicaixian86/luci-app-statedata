@@ -143,8 +143,8 @@ function estimate_days(config, bounds) {
 	if (bounds.earliest == null || bounds.latest == null || bounds.latest <= bounds.earliest)
 		return null;
 
-	days = (bounds.latest - bounds.earliest) / 86400;
-	size_mb = db_size() / 1048576;
+	days = (bounds.latest - bounds.earliest) / 86400.0;
+	size_mb = db_size() / 1048576.0;
 	if (days <= 0 || size_mb <= 0)
 		return null;
 
@@ -263,7 +263,7 @@ function parse_df(only_wanted) {
 			total_kb: total,
 			used_kb: used,
 			free_kb: free,
-			used_pct: total > 0 ? int(1000 * used / total + 0.5) / 10 : 0
+			used_pct: total > 0 ? int(1000.0 * used / total + 0.5) / 10.0 : 0
 		};
 
 		if (only_wanted != null) {
