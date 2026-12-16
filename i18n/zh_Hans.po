@@ -20,9 +20,6 @@ msgstr " 个时间点，分辨率 "
 msgid "processes (Top N history; process CPU is per-core, 100% = one core)"
 msgstr " 个进程（Top N 历史，进程 CPU 为单核 100% 口径）"
 
-msgid "free"
-msgstr " 可用"
-
 msgid "rows."
 msgstr " 条。"
 
@@ -211,9 +208,6 @@ msgstr "最新 RSS"
 
 msgid "No matching process history; only processes in the Top N are saved."
 msgstr "未匹配到进程历史；只有进入 Top N 的进程才会保存历史。"
-
-msgid "No mount points detected."
-msgstr "未检测到挂载点。"
 
 msgid "Query"
 msgstr "查询"
@@ -524,9 +518,6 @@ msgstr "最近 7 天"
 msgid "Last error"
 msgstr "最近错误"
 
-msgid "Leave all unchecked to include all mounts."
-msgstr "全部不选表示包含所有挂载点。"
-
 msgid "Live data is stale; the collector may have stopped."
 msgstr "实时数据已过期，采集器可能已停止。"
 
@@ -535,9 +526,6 @@ msgstr "MB/天（按当前采样间隔与 Top N，仅系统与进程记录）。
 
 msgid "Memory usage, last 5 minutes"
 msgstr "最近 5 分钟内存使用率"
-
-msgid "Mount point filter"
-msgstr "挂载点筛选"
 
 msgid "No data in the selected range."
 msgstr "所选时间范围内没有数据。"
@@ -574,9 +562,6 @@ msgstr "服务端截断了全部进程快照，当前仅显示 Top 进程。"
 
 msgid "This deletes all CPU, memory, disk and process history. It cannot be undone."
 msgstr "将删除全部 CPU、内存、磁盘和进程历史，此操作无法撤销。"
-
-msgid "Times use the browser time zone"
-msgstr "时间使用浏览器本地时区"
 
 msgid "Top N only"
 msgstr "仅 Top N"
