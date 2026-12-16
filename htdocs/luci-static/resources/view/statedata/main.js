@@ -425,6 +425,7 @@ function style_node() {
 		'#sd-chart-rt-cpu .u-legend .u-series th,#sd-chart-rt-mem .u-legend .u-series th{cursor:default}',
 		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) th,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) th{pointer-events:none}',
 		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) .u-marker,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) .u-marker{visibility:hidden}',
+		'#sd-data-cpu-chart .u-legend .u-series:not(:first-child){display:none}',
 		'.sd-chart-tip{position:absolute;z-index:6;pointer-events:none;display:none;min-width:150px;max-width:300px;padding:8px 10px;border-radius:6px;background:rgba(20,24,30,.94);color:#fff;font-size:12px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.32)}',
 		'.sd-tip-time{font-weight:600;margin-bottom:4px;white-space:nowrap}',
 		'.sd-tip-row{display:flex;gap:12px;justify-content:space-between;white-space:nowrap}',
