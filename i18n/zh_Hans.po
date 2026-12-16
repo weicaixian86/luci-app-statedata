@@ -545,26 +545,14 @@ msgstr "所选时间范围内没有数据。"
 msgid "No live sample yet; the collector may not be running."
 msgstr "尚无实时样本，采集器可能未运行。"
 
-msgid "Pause refresh"
-msgstr "暂停刷新"
-
-msgid "Pausing only suspends browser refresh; history collection continues."
-msgstr "暂停仅停止浏览器刷新，历史采集继续进行。"
-
 msgid "Process scope"
 msgstr "进程范围"
 
 msgid "Quick range"
 msgstr "快捷时间范围"
 
-msgid "Realtime refresh paused."
-msgstr "实时刷新已暂停。"
-
 msgid "Reset"
 msgstr "重置"
-
-msgid "Resume refresh"
-msgstr "继续刷新"
 
 msgid "Retention:"
 msgstr "保留时间："

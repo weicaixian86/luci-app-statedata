@@ -64,7 +64,6 @@ var state = {
 	pollTimer: null,
 	inflight: false,
 	failures: 0,
-	paused: false,
 	canWrite: true,
 	serviceBusy: false,
 	serviceAlive: null,
@@ -711,12 +710,14 @@ function set_live_message(text, isError) {
 }
 
 function show_realtime_retry(show) {
-	if (!state.refs.realtime_retry)
-		return;
-	if (show)
-		state.refs.realtime_retry.classList.remove('sd-hidden');
-	else
-		state.refs.realtime_retry.classList.add('sd-hidden');
+	if (state.refs.realtime_retry) {
+		if (show)
+			state.refs.realtime_retry.classList.remove('sd-hidden');
+		else
+			state.refs.realtime_retry.classList.add('sd-hidden');
+	}
+	if (state.refs.realtime_notice)
+		state.refs.realtime_notice.classList.toggle('sd-hidden', !show);
 }
 
 function schedule_poll(delay) {
@@ -725,45 +726,12 @@ function schedule_poll(delay) {
 		state.pollTimer = null;
 	}
 
-	if (state.paused)
-		return;
-
 	state.pollTimer = window.setTimeout(poll_realtime, delay);
-}
-
-function toggle_pause() {
-	var btn = state.refs.pause_btn;
-
-	state.paused = !state.paused;
-	if (btn) {
-		btn.textContent = state.paused ? _('Resume refresh') : _('Pause refresh');
-		btn.setAttribute('aria-pressed', state.paused ? 'true' : 'false');
-	}
-
-	if (state.paused) {
-		if (state.pollTimer) {
-			window.clearTimeout(state.pollTimer);
-			state.pollTimer = null;
-		}
-		set_live_message(_('Realtime refresh paused.'), false);
-		show_realtime_retry(false);
-	}
-	else {
-		set_live_message('', false);
-		schedule_poll(0);
-	}
 }
 
 function retry_live() {
 	if (state.inflight)
 		return;
-	if (state.paused) {
-		state.paused = false;
-		if (state.refs.pause_btn) {
-			state.refs.pause_btn.textContent = _('Pause refresh');
-			state.refs.pause_btn.setAttribute('aria-pressed', 'false');
-		}
-	}
 	state.failures = 0;
 	schedule_poll(0);
 }
@@ -814,7 +782,7 @@ function service_action(action) {
 
 		window.setTimeout(function() {
 			update_status();
-			if (!state.inflight && !state.paused)
+			if (!state.inflight)
 				poll_realtime();
 		}, 800);
 	}, function() {
@@ -825,9 +793,6 @@ function service_action(action) {
 }
 
 function poll_realtime() {
-	if (state.paused)
-		return;
-
 	if (document.hidden) {
 		schedule_poll(state.realtimeInterval * 1000);
 		return;
@@ -1969,16 +1934,10 @@ return view.extend({
 				retry_live();
 			}
 		}, _('Retry now'));
-		refs.pause_btn = E('button', {
-			'type': 'button',
-			'class': 'sd-btn',
-			'aria-pressed': 'false',
-			'click': function(ev) {
-				ev.preventDefault();
-				toggle_pause();
-			}
-		}, _('Pause refresh'));
-		refs.live_note = E('span', { 'class': 'sd-muted' }, _('Pausing only suspends browser refresh; history collection continues.'));
+		refs.realtime_notice = E('div', { 'class': 'sd-card sd-hidden' }, [
+			E('div', { 'class': 'sd-actions' }, [ refs.realtime_retry ]),
+			refs.realtime_msg
+		]);
 		refs.proc_filter = E('input', { 'id': 'sd-proc-filter', 'type': 'text', 'placeholder': _('Filter name / command line / PID') });
 		refs.proc_scope = E('select', { 'id': 'sd-proc-scope' }, [
 			E('option', { 'value': 'all' }, _('All processes')),
@@ -2026,11 +1985,7 @@ return view.extend({
 					])
 				])
 			]),
-			E('div', { 'class': 'sd-card' }, [
-				E('div', { 'class': 'sd-actions' }, [ refs.pause_btn, refs.realtime_retry ]),
-				refs.live_note,
-				refs.realtime_msg
-			]),
+			refs.realtime_notice,
 			E('div', { 'class': 'sd-chart-grid' }, [
 				E('div', { 'class': 'sd-card sd-chart-card' }, [
 					E('div', { 'class': 'sd-chart-head' }, [
