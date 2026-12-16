@@ -2023,8 +2023,7 @@ return view.extend({
 							E('span', { 'class': 'sd-kpi-io-label' }, _('Write')),
 							refs.kpi_io_write
 						])
-					]),
-					E('div', { 'class': 'sd-kpi-hint sd-muted' }, _('Current read / write speed'))
+					])
 				])
 			]),
 			E('div', { 'class': 'sd-card' }, [

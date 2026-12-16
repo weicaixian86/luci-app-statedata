@@ -278,9 +278,6 @@ msgstr "读取"
 msgid "Write"
 msgstr "写入"
 
-msgid "Current read / write speed"
-msgstr "当前读写速度"
-
 msgid "Waiting for data"
 msgstr "等待数据"
 
