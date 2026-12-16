@@ -21,7 +21,7 @@ let tmp_seq = 0;
 const DEFAULTS = {
 	enabled: true,
 	realtime_interval: 2,
-	system_interval: 30,
+	system_interval: 10,
 	process_interval: 10,
 	flush_interval: 60,
 	retention_days: 30,

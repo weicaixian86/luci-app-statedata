@@ -1182,7 +1182,7 @@ function update_top_estimate() {
 	if (!el)
 		return;
 
-	var system = read_int('set_system', 30);
+	var system = read_int('set_system', 10);
 	var process = read_int('set_process', 10);
 	var topCpu = read_int('set_topcpu', 10);
 	var topMem = read_int('set_topmem', 10);
@@ -1264,7 +1264,7 @@ function fill_settings(res) {
 		state.refs.set_error.textContent = res.last_error || '—';
 
 	if (state.refs.set_defaults)
-		state.refs.set_defaults.textContent = _('Defaults: realtime 2s · system 30s · process 10s · retention 30 days · 200 MB');
+		state.refs.set_defaults.textContent = _('Defaults: realtime 2s · system 10s · process 10s · retention 30 days · 200 MB');
 
 	update_top_estimate();
 	apply_write_permission();
@@ -1284,7 +1284,7 @@ function save_settings() {
 	var config = {
 		enabled: state.refs.set_enabled ? state.refs.set_enabled.checked : true,
 		realtime_interval: read_int('set_realtime', 2),
-		system_interval: read_int('set_system', 30),
+		system_interval: read_int('set_system', 10),
 		process_interval: read_int('set_process', 10),
 		flush_interval: read_int('set_flush', 60),
 		retention_days: read_int('set_retention', 30),

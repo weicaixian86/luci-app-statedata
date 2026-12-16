@@ -347,8 +347,8 @@ msgstr "采集服务已按新配置重启。"
 msgid "Reload"
 msgstr "重新读取"
 
-msgid "Defaults: realtime 2s · system 30s · process 10s · retention 30 days · 200 MB"
-msgstr "默认值：实时 2 秒 · 系统 30 秒 · 进程 10 秒 · 保留 30 天 · 200 MB"
+msgid "Defaults: realtime 2s · system 10s · process 10s · retention 30 days · 200 MB"
+msgstr "默认值：实时 2 秒 · 系统 10 秒 · 进程 10 秒 · 保留 30 天 · 200 MB"
 
 msgid "(truncated)"
 msgstr "（已截断）"

@@ -61,7 +61,7 @@ function load_cfg() {
 	cfg = {
 		enabled: enabled == null || enabled == '1',
 		realtime_interval: cfg_int('realtime_interval', 2, 1, 10),
-		system_interval: cfg_int('system_interval', 30, 10, 300),
+		system_interval: cfg_int('system_interval', 10, 10, 300),
 		process_interval: cfg_int('process_interval', 10, 10, 600),
 		flush_interval: cfg_int('flush_interval', 60, 30, 600),
 		retention_days: cfg_int('retention_days', 30, 1, 365),
