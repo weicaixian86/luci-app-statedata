@@ -19,11 +19,24 @@ apk add --allow-untrusted luci-app-statedata_<规范版本>-all.apk
 
 ## 卸载
 
+### 保留配置卸载
+
+停止服务并卸载程序，保留 `/etc/config/statedata` 与 `/etc/statedata/statedata.db`：
+
 ```sh
+/etc/init.d/statedata stop
 apk del luci-app-statedata
 ```
 
-卸载会停止服务，但默认保留 `/etc/config/statedata` 与 `/etc/statedata/statedata.db`。如需彻底删除历史，请在确认不再需要后手动删除 `/etc/statedata`。
+### 彻底卸载
+
+停止服务、卸载程序，并删除配置、历史数据库和临时数据：
+
+```sh
+/etc/init.d/statedata stop
+apk del luci-app-statedata
+rm -rf /etc/config/statedata /etc/statedata /tmp/statedata
+```
 
 ## 感谢
 
