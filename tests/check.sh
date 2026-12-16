@@ -86,6 +86,8 @@ for needle in \
 	'--draft=false' \
 	'gh release upload "$TAG"' \
 	'--title "$VERSION"' \
+	'--json tagName,name,isDraft,assets' \
+	'assert data["name"] == version' \
 	'--notes-file release-notes.md' \
 	"date '+%z'" \
 	'+0800' \
@@ -103,6 +105,12 @@ if grep -Fq -- '--generate-notes' "$wf"; then
 fi
 if grep -Fq -- '--cleanup-tag' "$wf"; then
 	fail "workflow must not use --cleanup-tag for draft cleanup"
+fi
+if grep -Fq 'tagName,title' "$wf"; then
+	fail "gh release view has no 'title' JSON field; use 'name'"
+fi
+if grep -Fq 'data["title"]' "$wf"; then
+	fail "draft release JSON uses 'name', not 'title'"
 fi
 
 echo "== SHA256SUMS =="

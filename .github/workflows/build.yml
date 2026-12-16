@@ -402,7 +402,7 @@ jobs:
             "out/${EXPECTED_FILE}" \
             "out/SHA256SUMS"
 
-          gh release view "$TAG" --json tagName,title,isDraft,assets > draft.json
+          gh release view "$TAG" --json tagName,name,isDraft,assets > draft.json
           python3 - "$TAG" "$VERSION" "$EXPECTED_FILE" <<'PY'
           import json
           import sys
@@ -410,7 +410,7 @@ jobs:
           tag, version, expected_file = sys.argv[1:4]
           data = json.load(open("draft.json", encoding="utf-8"))
           assert data["tagName"] == tag, data
-          assert data["title"] == version, data
+          assert data["name"] == version, data
           assert data["isDraft"] is True, data
           names = sorted(asset["name"] for asset in data["assets"])
           expected = sorted([expected_file, "SHA256SUMS"])
