@@ -8,13 +8,14 @@ on:
       - '**.md'
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Release tag'
+      version:
+        description: '版本号（必须与 Makefile PKG_VERSION 一致，例如 0.1.0）'
         required: true
         type: string
       description:
-        description: 'Release description'
+        description: 'Release 描述（可选，默认留空）'
         required: false
+        default: ''
         type: string
       prerelease:
         description: '发布为预发布（Pre-release）'
@@ -26,12 +27,109 @@ permissions:
   contents: write
 
 jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      filename: ${{ steps.resolve.outputs.filename }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate version
+        id: resolve
+        shell: bash
+        env:
+          RAW_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          source scripts/version.sh
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ -z "${RAW_VERSION:-}" ]; then
+              echo "::error::version is required."
+              exit 1
+            fi
+            if ! version=$(sd_normalize_version "$RAW_VERSION"); then
+              echo "::error::version must match ^[vV]?[0-9A-Za-z._-]+$ and contain no '/', spaces or path separators."
+              exit 1
+            fi
+            makefile_version=$(sd_makefile_version)
+            if [ -z "$makefile_version" ] || ! makefile_norm=$(sd_normalize_version "$makefile_version"); then
+              echo "::error::PKG_VERSION is missing or invalid in Makefile."
+              exit 1
+            fi
+            if [ "$makefile_norm" != "$version" ]; then
+              echo "::error::Makefile PKG_VERSION (${makefile_version}) does not match input version (${version}). Update Makefile first."
+              exit 1
+            fi
+            tag=$(sd_release_tag "$version")
+          else
+            version=$(sd_makefile_version)
+            if [ -z "$version" ] || ! sd_normalize_version "$version" >/dev/null; then
+              echo "::error::PKG_VERSION is missing or invalid in Makefile."
+              exit 1
+            fi
+            tag=""
+          fi
+
+          filename=$(sd_artifact_name "$version")
+          printf '%s' "$filename" | grep -Eq '^luci-app-statedata_[0-9A-Za-z._-]+-all\.apk$' || {
+            echo "::error::artifact filename does not match the fixed rule: $filename"
+            exit 1
+          }
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+          echo "Resolved version=${version} tag=${tag} file=${filename}"
+
+      - name: Check duplicate tag or release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          tags=$(git ls-remote --tags origin "refs/tags/${TAG}") || {
+            echo "::error::Could not query remote tags."
+            exit 1
+          }
+          if printf '%s\n' "$tags" | cut -f2 | grep -Fxq "refs/tags/${TAG}"; then
+            echo "::error::Tag ${TAG} already exists."
+            exit 1
+          fi
+          if release_out=$(gh release view "$TAG" --json tagName 2>&1); then
+            echo "::error::Release ${TAG} already exists."
+            exit 1
+          fi
+          case "$release_out" in
+            *"not found"*|*"Not Found"*) ;;
+            *)
+              echo "::error::Could not query release existence: ${release_out}"
+              exit 1
+              ;;
+          esac
+
   build:
-    name: Build OpenWrt APK
+    name: Build OpenWrt ${{ matrix.openwrt }} APK
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - openwrt: '25.12.0'
+            sdk_url: 'https://downloads.openwrt.org/releases/25.12.0/targets/x86/64/openwrt-sdk-25.12.0-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst'
     env:
-      SDK_URL: https://downloads.openwrt.org/releases/25.12.0/targets/x86/64/openwrt-sdk-25.12.0-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+      SDK_URL: ${{ matrix.sdk_url }}
+      VERSION: ${{ needs.version.outputs.version }}
+      EXPECTED_FILE: ${{ needs.version.outputs.filename }}
       TZ: Asia/Shanghai
 
     steps:
@@ -40,38 +138,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate sources
-        run: |
-          node --check htdocs/luci-static/resources/view/statedata/main.js
-          node tests/js/main.test.js
-          python3 tests/check_po.py
-
-      - name: Resolve version
-        id: version
-        shell: bash
-        env:
-          RAW_TAG: ${{ github.event.inputs.tag }}
-        run: |
-          set -euo pipefail
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            version="${RAW_TAG#[vV]}"
-            if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-              echo "::error::Release tag must be like v0.0.1 or 0.0.1 (numeric x.y.z)."
-              exit 1
-            fi
-            echo "release_tag=v${version}" >> "$GITHUB_OUTPUT"
-          else
-            version=$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)
-            if [ -z "$version" ]; then
-              echo "::error::PKG_VERSION not found in Makefile."
-              exit 1
-            fi
-            echo "release_tag=" >> "$GITHUB_OUTPUT"
-          fi
-
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "Building version ${version}"
+      - name: Validate sources and rules
+        run: bash tests/check.sh
 
       - name: Install build tools
         run: |
@@ -88,7 +156,9 @@ jobs:
       - name: Add package to SDK
         run: |
           mkdir -p /tmp/sdk/package/luci-app-statedata
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' --exclude 'tests' --exclude '*.md' ./ /tmp/sdk/package/luci-app-statedata/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'docs' \
+            --exclude 'tests' --exclude 'scripts' --exclude 'dist' \
+            --exclude '*.md' ./ /tmp/sdk/package/luci-app-statedata/
 
       - name: Prepare feeds
         working-directory: /tmp/sdk
@@ -107,45 +177,65 @@ jobs:
 
       - name: Build package
         working-directory: /tmp/sdk
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           make package/luci-app-statedata/compile V=s -j"$(nproc)" \
             PKG_VERSION="$VERSION" \
             LUCI_CSSTIDY= LUCI_SRCDIET=
 
-      - name: Collect artifact
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
+      - name: Collect and verify artifact
         run: |
           set -euo pipefail
           mkdir -p out
-          src=$(find /tmp/sdk/bin/packages -type f \( -name 'luci-app-statedata_*.apk' -o -name 'luci-app-statedata-*.apk' \) | head -n1)
-          if [ -z "$src" ]; then
-            echo "::error::No luci-app-statedata APK was produced."
+          count=$(find /tmp/sdk/bin/packages -type f -name 'luci-app-statedata*.apk' | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected exactly one luci-app-statedata APK, found ${count}."
             find /tmp/sdk/bin/packages -maxdepth 4 -type f 2>/dev/null | head -n50 || true
             exit 1
           fi
-          cp "$src" "out/luci-app-statedata_${VERSION}-all.apk"
+          src=$(find /tmp/sdk/bin/packages -type f -name 'luci-app-statedata*.apk' -print -quit)
+          dest="out/${EXPECTED_FILE}"
+          cp "$src" "$dest"
+          test "$(basename "$dest")" = "$EXPECTED_FILE"
+          printf '%s' "$EXPECTED_FILE" | grep -Eq '^luci-app-statedata_[0-9A-Za-z._-]+-all\.apk$'
 
           if find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-*.apk' | grep -q .; then
             echo "::error::Unexpected luci-i18n-statedata package was produced."
-            find /tmp/sdk/bin/packages -type f -name 'luci-i18n-statedata-*.apk' || true
             exit 1
           fi
 
-          for apk in out/*.apk; do
-            (cd out && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")
-          done
+          grep -q '^LUCI_PKGARCH:=all$' Makefile || {
+            echo "::error::LUCI_PKGARCH:=all is required."
+            exit 1
+          }
+
+          host_apk=/tmp/sdk/staging_dir/host/bin/apk
+          if [ -x "$host_apk" ]; then
+            info=$("$host_apk" info --file "$dest" 2>&1 || true)
+            if [ -z "$info" ]; then
+              info=$("$host_apk" manifest "$dest" 2>&1 || true)
+            fi
+            arch=$(printf '%s\n' "$info" | sed -n 's/^[[:space:]]*arch:[[:space:]]*//p' | head -n1)
+            if [ -n "$arch" ]; then
+              if [ "$arch" != "noarch" ]; then
+                echo "::error::APK arch is ${arch}, expected noarch."
+                exit 1
+              fi
+            elif printf '%s\n' "$info" | grep -q 'noarch'; then
+              echo "APK metadata mentions noarch."
+            else
+              echo "::warning::Could not read arch metadata from the APK; relying on LUCI_PKGARCH:=all."
+            fi
+          else
+            echo "::warning::SDK host apk is unavailable; skipping arch metadata check."
+          fi
+
           ls -lh out
 
       - name: Verify package contents
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           lmo="usr/lib/lua/luci/i18n/luci-app-statedata.zh-cn.lmo"
-          staged=$(find /tmp/sdk/build_dir -type f -path "*/.pkgdir/luci-app-statedata/$lmo" | head -n1)
+          staged=$(find /tmp/sdk/build_dir -type f -path "*/.pkgdir/luci-app-statedata/$lmo" -print -quit)
           if [ -z "$staged" ]; then
             echo "::error::zh-cn lmo was not staged into the main package."
             exit 1
@@ -154,14 +244,14 @@ jobs:
           rm -rf /tmp/apkcheck
           mkdir -p /tmp/apkcheck
           /tmp/sdk/staging_dir/host/bin/apk --allow-untrusted extract \
-            --destination /tmp/apkcheck "out/luci-app-statedata_${VERSION}-all.apk"
+            --destination /tmp/apkcheck "out/${EXPECTED_FILE}"
           test -s "/tmp/apkcheck/$lmo" || {
             echo "::error::zh-cn lmo is missing from the APK."
             find /tmp/apkcheck -type f | sort | head -n50 || true
             exit 1
           }
           test "$(find out -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1 || {
-            echo "::error::Expected exactly one APK."
+            echo "::error::Expected exactly one APK in out/."
             exit 1
           }
           echo "package contents verified: $lmo"
@@ -169,54 +259,196 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: luci-app-statedata-${{ steps.version.outputs.version }}
-          path: out/*
+          name: luci-app-statedata-${{ needs.version.outputs.version }}-${{ matrix.openwrt }}
+          path: out/*.apk
           if-no-files-found: error
+          retention-days: 7
 
-      - name: Check duplicate tag
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
+  release:
+    name: Publish Release
+    if: github.event_name == 'workflow_dispatch'
+    needs: [ version, build ]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+      EXPECTED_FILE: ${{ needs.version.outputs.filename }}
+      RELEASE_DESC: ${{ github.event.inputs.description }}
+      PRERELEASE: ${{ github.event.inputs.prerelease }}
+      TZ: Asia/Shanghai
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          pattern: luci-app-statedata-${{ needs.version.outputs.version }}-*
+          path: out
+          merge-multiple: true
+
+      - name: Verify release inputs and duplicate state
         run: |
           set -euo pipefail
-          if git ls-remote --tags origin "refs/tags/${RELEASE_TAG}" | grep -q "refs/tags/${RELEASE_TAG}$"; then
-            echo "::error::Tag ${RELEASE_TAG} already exists."
+          source scripts/version.sh
+
+          norm=$(sd_normalize_version "$VERSION")
+          test "$norm" = "$VERSION"
+          test "$TAG" = "$(sd_release_tag "$VERSION")"
+          test "$EXPECTED_FILE" = "$(sd_artifact_name "$VERSION")"
+
+          makefile_version=$(sd_makefile_version)
+          if [ -z "$makefile_version" ] || ! makefile_norm=$(sd_normalize_version "$makefile_version"); then
+            echo "::error::PKG_VERSION is missing or invalid in Makefile."
             exit 1
           fi
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::Release ${RELEASE_TAG} already exists."
+          if [ "$makefile_norm" != "$VERSION" ]; then
+            echo "::error::Makefile PKG_VERSION (${makefile_version}) does not match release version (${VERSION})."
             exit 1
           fi
 
-      - name: Create GitHub Release
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          RELEASE_TAG: ${{ steps.version.outputs.release_tag }}
-          RELEASE_DESC: ${{ github.event.inputs.description }}
-          PRERELEASE: ${{ github.event.inputs.prerelease }}
+          test -f "out/${EXPECTED_FILE}"
+          test "$(find out -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1 || {
+            echo "::error::Expected exactly one APK for release."
+            exit 1
+          }
+
+          tags=$(git ls-remote --tags origin "refs/tags/${TAG}") || {
+            echo "::error::Could not query remote tags."
+            exit 1
+          }
+          if printf '%s\n' "$tags" | cut -f2 | grep -Fxq "refs/tags/${TAG}"; then
+            echo "::error::Tag ${TAG} already exists."
+            exit 1
+          fi
+          if release_out=$(gh release view "$TAG" --json tagName 2>&1); then
+            echo "::error::Release ${TAG} already exists."
+            exit 1
+          fi
+          case "$release_out" in
+            *"not found"*|*"Not Found"*) ;;
+            *)
+              echo "::error::Could not query release existence: ${release_out}"
+              exit 1
+              ;;
+          esac
+
+      - name: Generate and verify SHA256SUMS
+        working-directory: out
         run: |
           set -euo pipefail
+          rm -f SHA256SUMS
+          for apk in *.apk; do
+            sha256sum "$apk" >> SHA256SUMS
+          done
+          sha256sum -c SHA256SUMS
+          grep -Fq "${EXPECTED_FILE}" SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Prepare release notes
+        run: |
+          set -euo pipefail
+          export TZ=Asia/Shanghai
+          offset=$(date '+%z')
+          if [ "$offset" != "+0800" ]; then
+            echo "::error::Asia/Shanghai offset is ${offset}, expected +0800."
+            exit 1
+          fi
           now=$(date '+%Y-%m-%d %H:%M:%S')
           body="编译时间：${now}（北京时间，UTC+8）"
           if [ -n "$(printf '%s' "$RELEASE_DESC" | tr -d '[:space:]')" ]; then
             body="${body}"$'\n\n'"${RELEASE_DESC}"
           fi
           printf '%s\n' "$body" > release-notes.md
+          cat release-notes.md
 
-          args=(
-            release create "$RELEASE_TAG"
-          )
-          for asset in out/*.apk out/*.sha256; do
-            args+=("$asset")
-          done
-          args+=(
-            --title "luci-app-statedata ${VERSION}"
-            --notes-file release-notes.md
-          )
-          if [ "$PRERELEASE" = "true" ]; then
-            args+=(--prerelease)
+      - name: Create draft, verify and publish
+        run: |
+          set -euo pipefail
+          created=0
+          published=0
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            if [ "$created" = "1" ] && [ "$published" = "0" ]; then
+              is_draft=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || true)
+              if [ "$is_draft" = "true" ]; then
+                echo "Cleaning up draft release ${TAG}."
+                gh release delete "$TAG" --yes --cleanup-tag || true
+              fi
+            fi
+            exit "$rc"
+          }
+          trap cleanup EXIT
+
+          tags=$(git ls-remote --tags origin "refs/tags/${TAG}") || {
+            echo "::error::Could not query remote tags."
+            exit 1
+          }
+          if printf '%s\n' "$tags" | cut -f2 | grep -Fxq "refs/tags/${TAG}"; then
+            echo "::error::Tag ${TAG} already exists."
+            exit 1
           fi
-          gh "${args[@]}"
+          if release_out=$(gh release view "$TAG" --json tagName 2>&1); then
+            echo "::error::Release ${TAG} already exists."
+            exit 1
+          fi
+          case "$release_out" in
+            *"not found"*|*"Not Found"*) ;;
+            *)
+              echo "::error::Could not query release existence: ${release_out}"
+              exit 1
+              ;;
+          esac
+
+          gh release create "$TAG" \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file release-notes.md
+          created=1
+          gh release upload "$TAG" \
+            "out/${EXPECTED_FILE}" \
+            "out/SHA256SUMS"
+
+          gh release view "$TAG" --json tagName,title,isDraft,assets > draft.json
+          python3 - "$TAG" "$VERSION" "$EXPECTED_FILE" <<'PY'
+          import json
+          import sys
+
+          tag, version, expected_file = sys.argv[1:4]
+          data = json.load(open("draft.json", encoding="utf-8"))
+          assert data["tagName"] == tag, data
+          assert data["title"] == version, data
+          assert data["isDraft"] is True, data
+          names = sorted(asset["name"] for asset in data["assets"])
+          expected = sorted([expected_file, "SHA256SUMS"])
+          assert names == expected, (names, expected)
+          assert all(asset["size"] > 0 for asset in data["assets"]), data
+          print("draft assets verified:", names)
+          PY
+
+          rm -rf verify
+          mkdir -p verify
+          gh release download "$TAG" --dir verify
+          (
+            cd verify
+            sha256sum -c SHA256SUMS
+          )
+
+          if [ "$PRERELEASE" = "true" ]; then
+            gh release edit "$TAG" --draft=false --prerelease
+          else
+            gh release edit "$TAG" --draft=false
+          fi
+          is_draft=$(gh release view "$TAG" --json isDraft -q .isDraft)
+          if [ "$is_draft" != "false" ]; then
+            echo "::error::Release ${TAG} is still a draft after publish."
+            exit 1
+          fi
+          published=1
+          echo "Published ${TAG} with ${EXPECTED_FILE} and SHA256SUMS."

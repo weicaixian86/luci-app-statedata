@@ -45,6 +45,19 @@ def main():
     if re.search(r"[\u4e00-\u9fff]", source):
         raise SystemExit("main.js contains Chinese source strings; source must be English")
 
+    for path in [ROOT / "Makefile"] + sorted((ROOT / "root").rglob("*")):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise SystemExit(f"{path}: source file is not valid UTF-8: {exc}")
+        if re.search(r"[\u4e00-\u9fff]", text):
+            raise SystemExit(
+                f"{path}: default/source files must use English source strings; "
+                "put Chinese only in i18n/zh_Hans.po"
+            )
+
     used = [luci_key(s) for s in re.findall(r"_\('([^'\\]*)'\)", source)]
     menu_title = json.loads(MENU.read_text(encoding="utf-8"))["admin/status/statedata"]["title"]
     if not menu_title.strip():
