@@ -47,7 +47,7 @@ for raw in "" "v" "V" "0.0.1 beta" "/0.0.1" "v0/0.1" "v0.0.1;rm"; do
 		fail "invalid version accepted: '$raw'"
 	fi
 done
-assert_eq "v0.0.1" "$(sd_release_tag 0.0.1)" "release tag"
+assert_eq "0.0.1" "$(sd_release_tag 0.0.1)" "release tag"
 assert_eq "luci-app-statedata_0.0.1-all.apk" "$(sd_artifact_name 0.0.1)" "artifact name"
 printf '%s' "$(sd_artifact_name 0.0.1)" | grep -Eq '^luci-app-statedata_[0-9A-Za-z._-]+-all\.apk$' \
 	|| fail "artifact filename does not match the fixed rule"

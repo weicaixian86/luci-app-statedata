@@ -15,7 +15,7 @@ sd_normalize_version() {
 }
 
 sd_release_tag() {
-	printf 'v%s\n' "$1"
+	printf '%s\n' "$1"
 }
 
 sd_makefile_version() {
