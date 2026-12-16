@@ -434,7 +434,7 @@ function style_node() {
 		'.sd-table-wrap{overflow:auto;max-height:440px;border:1px solid rgba(127,127,127,.2);border-radius:6px}',
 		'.sd-table{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}',
 		'.sd-table th,.sd-table td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(127,127,127,.16);vertical-align:top}',
-		'.sd-table th{position:sticky;top:0;background:var(--background-color-high,#fff);font-weight:600;z-index:1}',
+		'.sd-table th{position:sticky;top:0;background:var(--background-color-high,#fff);font-weight:600;text-align:center;z-index:1}',
 		'.sd-table td.sd-num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}',
 		'.sd-table td.sd-cmd{max-width:360px;overflow-wrap:anywhere;opacity:.78}',
 		'.sd-badge{display:inline-block;border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:1px 8px;font-size:12px}',
