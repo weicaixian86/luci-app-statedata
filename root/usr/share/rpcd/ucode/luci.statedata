@@ -22,7 +22,7 @@ const DEFAULTS = {
 	enabled: true,
 	realtime_interval: 2,
 	system_interval: 30,
-	process_interval: 60,
+	process_interval: 10,
 	flush_interval: 60,
 	retention_days: 30,
 	max_db_mb: 200,
