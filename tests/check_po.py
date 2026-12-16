@@ -21,7 +21,7 @@ def main():
     raw = PO.read_bytes()
     if raw.startswith(b"\xef\xbb\xbf"):
         raise SystemExit(f"{PO}: UTF-8 BOM is not allowed")
-    text = raw.decode("utf-8")
+    text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
     if 'Language: zh_Hans\\n' not in text:
         raise SystemExit("zh_Hans catalog is missing Language: zh_Hans header")
 

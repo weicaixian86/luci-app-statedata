@@ -1,11 +1,6 @@
 name: Build and Release
 
 on:
-  push:
-    branches: [ main ]
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
   workflow_dispatch:
     inputs:
       version:
@@ -49,33 +44,24 @@ jobs:
           set -euo pipefail
           source scripts/version.sh
 
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ -z "${RAW_VERSION:-}" ]; then
-              echo "::error::version is required."
-              exit 1
-            fi
-            if ! version=$(sd_normalize_version "$RAW_VERSION"); then
-              echo "::error::version must match ^[vV]?[0-9A-Za-z._-]+$ and contain no '/', spaces or path separators."
-              exit 1
-            fi
-            makefile_version=$(sd_makefile_version)
-            if [ -z "$makefile_version" ] || ! makefile_norm=$(sd_normalize_version "$makefile_version"); then
-              echo "::error::PKG_VERSION is missing or invalid in Makefile."
-              exit 1
-            fi
-            if [ "$makefile_norm" != "$version" ]; then
-              echo "::error::Makefile PKG_VERSION (${makefile_version}) does not match input version (${version}). Update Makefile first."
-              exit 1
-            fi
-            tag=$(sd_release_tag "$version")
-          else
-            version=$(sd_makefile_version)
-            if [ -z "$version" ] || ! sd_normalize_version "$version" >/dev/null; then
-              echo "::error::PKG_VERSION is missing or invalid in Makefile."
-              exit 1
-            fi
-            tag=""
+          if [ -z "${RAW_VERSION:-}" ]; then
+            echo "::error::version is required."
+            exit 1
           fi
+          if ! version=$(sd_normalize_version "$RAW_VERSION"); then
+            echo "::error::version must match ^[vV]?[0-9A-Za-z._-]+$ and contain no '/', spaces or path separators."
+            exit 1
+          fi
+          makefile_version=$(sd_makefile_version)
+          if [ -z "$makefile_version" ] || ! makefile_norm=$(sd_normalize_version "$makefile_version"); then
+            echo "::error::PKG_VERSION is missing or invalid in Makefile."
+            exit 1
+          fi
+          if [ "$makefile_norm" != "$version" ]; then
+            echo "::error::Makefile PKG_VERSION (${makefile_version}) does not match input version (${version}). Update Makefile first."
+            exit 1
+          fi
+          tag=$(sd_release_tag "$version")
 
           filename=$(sd_artifact_name "$version")
           printf '%s' "$filename" | grep -Eq '^luci-app-statedata_[0-9A-Za-z._-]+-all\.apk$' || {
@@ -89,7 +75,6 @@ jobs:
           echo "Resolved version=${version} tag=${tag} file=${filename}"
 
       - name: Check duplicate tag or release
-        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.resolve.outputs.tag }}
@@ -266,7 +251,6 @@ jobs:
 
   release:
     name: Publish Release
-    if: github.event_name == 'workflow_dispatch'
     needs: [ version, build ]
     runs-on: ubuntu-latest
     env:

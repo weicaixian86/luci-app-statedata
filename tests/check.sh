@@ -86,6 +86,9 @@ for needle in \
 	'Asia/Shanghai'; do
 	grep -Fq -- "$needle" "$wf" || fail "workflow is missing: $needle"
 done
+if grep -Eq '^  push:' "$wf"; then
+	fail "workflow must not run on push"
+fi
 if grep -Fq 'Release tag' "$wf"; then
 	fail "workflow still exposes the old 'Release tag' input"
 fi
