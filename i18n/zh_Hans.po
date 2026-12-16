@@ -473,9 +473,6 @@ msgstr "最近 5 分钟 CPU 使用率"
 msgid "Cancel"
 msgstr "取消"
 
-msgid "Clear all historical samples. This cannot be undone."
-msgstr "清除全部历史样本，此操作无法撤销。"
-
 msgid "Clear all history"
 msgstr "清除全部历史"
 
@@ -493,9 +490,6 @@ msgstr "采集器报告错误："
 
 msgid "Collector uptime"
 msgstr "采集器运行时长"
-
-msgid "Danger zone"
-msgstr "危险操作"
 
 msgid "Estimated history volume:"
 msgstr "预计历史数据量："

@@ -442,7 +442,6 @@ function style_node() {
 		'.sd-toolbar .sd-field.sd-wide{min-width:220px;flex:1 1 220px}',
 		'.sd-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:16px}',
 		'.sd-chart-grid .sd-chart-card{margin-bottom:0}',
-		'.sd-danger{border-color:rgba(220,38,38,.45)}',
 		'.sd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}',
 		'.sd-hidden{display:none !important}',
 		'.sd-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px}',
@@ -1209,8 +1208,6 @@ function apply_write_permission() {
 
 	if (state.refs.save_btn)
 		state.refs.save_btn.disabled = !state.canWrite;
-	if (state.refs.settings_clear)
-		state.refs.settings_clear.disabled = !state.canWrite;
 	if (state.refs.data_clear_btn)
 		state.refs.data_clear_btn.disabled = !state.canWrite;
 
@@ -1771,10 +1768,6 @@ function clear_history(msgEl) {
 					_(' rows, process ') + (res.deleted ? res.deleted.process : 0) + _(' rows.');
 			}
 
-			var other = msg === state.refs.data_msg ? state.refs.settings_clear_msg : state.refs.data_msg;
-			if (other)
-				other.textContent = '';
-
 			update_status();
 			load_settings();
 			clear_data_views();
@@ -1987,15 +1980,6 @@ return view.extend({
 		refs.set_error = E('span', {}, '—');
 		refs.set_defaults = E('div', { 'class': 'sd-note' }, '');
 		refs.save_btn = E('button', { 'type': 'submit', 'class': 'sd-btn sd-btn-primary' }, _('Save settings'));
-		refs.settings_clear_msg = E('div', { 'class': 'sd-msg', 'aria-live': 'polite' }, '');
-		refs.settings_clear = E('button', {
-			'type': 'button',
-			'class': 'sd-btn sd-btn-danger',
-			'click': function(ev) {
-				ev.preventDefault();
-				clear_history(refs.settings_clear_msg);
-			}
-		}, _('Clear all history'));
 
 		refs.set_topcpu.addEventListener('input', update_top_estimate);
 		refs.set_topmem.addEventListener('input', update_top_estimate);
@@ -2069,12 +2053,6 @@ return view.extend({
 					}, _('Reload'))
 				]),
 				refs.settings_msg
-			]),
-			E('div', { 'class': 'sd-card sd-danger' }, [
-				E('h3', { 'class': 'sd-panel-title' }, _('Danger zone')),
-				E('p', { 'class': 'sd-muted' }, _('Clear all historical samples. This cannot be undone.')),
-				E('div', { 'class': 'sd-actions' }, [ refs.settings_clear ]),
-				refs.settings_clear_msg
 			])
 		]);
 
