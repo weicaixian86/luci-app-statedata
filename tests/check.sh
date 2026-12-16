@@ -101,6 +101,9 @@ fi
 if grep -Fq -- '--generate-notes' "$wf"; then
 	fail "workflow must not auto-generate release notes"
 fi
+if grep -Fq -- '--cleanup-tag' "$wf"; then
+	fail "workflow must not use --cleanup-tag for draft cleanup"
+fi
 
 echo "== SHA256SUMS =="
 tmp=$(mktemp -d)

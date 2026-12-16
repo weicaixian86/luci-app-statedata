@@ -362,7 +362,10 @@ jobs:
               is_draft=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || true)
               if [ "$is_draft" = "true" ]; then
                 echo "Cleaning up draft release ${TAG}."
-                gh release delete "$TAG" --yes --cleanup-tag || true
+                gh release delete "$TAG" --yes || true
+                if git ls-remote --tags origin "refs/tags/${TAG}" | grep -Fq "refs/tags/${TAG}"; then
+                  git push origin ":refs/tags/${TAG}" || true
+                fi
               fi
             fi
             exit "$rc"
