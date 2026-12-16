@@ -55,6 +55,12 @@ printf '%s' "$(sd_artifact_name 0.0.1)" | grep -Eq '^luci-app-statedata_[0-9A-Za
 makefile_version=$(sd_makefile_version)
 [ -n "$makefile_version" ] || fail "Makefile PKG_VERSION is missing"
 assert_eq "$makefile_version" "$(sd_normalize_version "$makefile_version")" "Makefile PKG_VERSION"
+collector_version=$(sed -n "s/^const VERSION = '\([^']*\)';.*/\1/p" root/usr/lib/statedata/collector.uc | tr -d '\r')
+assert_eq "$makefile_version" "$collector_version" "collector VERSION"
+rpc_version=$(sed -n "s/^const VERSION = '\([^']*\)';.*/\1/p" root/usr/share/rpcd/ucode/luci.statedata | tr -d '\r')
+assert_eq "$makefile_version" "$rpc_version" "rpc VERSION"
+grep -Fq "\"Project-Id-Version: luci-app-statedata $makefile_version\\n\"" i18n/zh_Hans.po \
+	|| fail "PO Project-Id-Version does not match PKG_VERSION"
 
 echo "== Main package and built-in lmo =="
 grep -q '^LUCI_PKGARCH:=all$' Makefile || fail "LUCI_PKGARCH:=all is missing"
@@ -69,7 +75,7 @@ echo "== Workflow rules =="
 wf=.github/workflows/build.yml
 for needle in \
 	'version:' \
-	'版本号（必须与 Makefile PKG_VERSION 一致，例如 0.1.0）' \
+	'版本号（必须与 Makefile PKG_VERSION 一致，例如 0.0.1）' \
 	'Release 描述（可选，默认留空）' \
 	'发布为预发布（Pre-release）' \
 	"openwrt: '25.12.0'" \
