@@ -424,22 +424,45 @@ function style_node() {
 		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) th,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) th{pointer-events:none}',
 		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) .u-marker,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) .u-marker{visibility:hidden}',
 		'#sd-data-cpu-chart .u-legend .u-series:not(:first-child){display:none}',
+		'.uplot .u-legend,.uplot .u-legend tbody,.uplot .u-legend tr,.uplot .u-legend th,.uplot .u-legend td{background:transparent !important}',
 		'.sd-chart-tip{position:absolute;z-index:6;pointer-events:none;display:none;min-width:150px;max-width:300px;padding:8px 10px;border-radius:6px;background:rgba(20,24,30,.94);color:#fff;font-size:12px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.32)}',
 		'.sd-tip-time{font-weight:600;margin-bottom:4px;white-space:nowrap}',
 		'.sd-tip-row{display:flex;gap:12px;justify-content:space-between;white-space:nowrap}',
 		'.sd-tip-key{overflow:hidden;text-overflow:ellipsis;max-width:190px}',
 		'.sd-tip-val{font-variant-numeric:tabular-nums}',
 		'.sd-tip-more{opacity:.7}',
-		'.sd-table-wrap{overflow:auto;max-height:440px;border:1px solid rgba(127,127,127,.2);border-radius:6px}',
-		'.sd-table{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}',
-		'.sd-table th,.sd-table td{text-align:left;padding:7px 9px;border-bottom:1px solid rgba(127,127,127,.16);vertical-align:top}',
-		'.sd-table th{position:sticky;top:0;background:var(--background-color-high,#fff);font-weight:600;text-align:center;z-index:1}',
-		'.sd-table td.sd-num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}',
-		'.sd-table td.sd-cmd{max-width:360px;overflow-wrap:anywhere;opacity:.78}',
+		'.sd-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}',
+		'.sd-panel-head .sd-panel-title{margin:0}',
+		'.sd-count{font-size:12px;font-variant-numeric:tabular-nums;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.16);border-radius:999px;padding:5px 10px;white-space:nowrap;opacity:.78}',
+		'.sd-table-wrap{overflow:auto;max-height:460px;border:1px solid rgba(127,127,127,.18);border-radius:8px;background:var(--background-color-high,rgba(255,255,255,.02))}',
+		'.sd-table{width:100%;border-collapse:collapse;font-size:13px;min-width:780px}',
+		'.sd-table th,.sd-table td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(127,127,127,.12);vertical-align:middle}',
+		'.sd-table th{position:sticky;top:0;background:var(--background-color-high,#fff);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;z-index:1;box-shadow:inset 0 -1px 0 rgba(127,127,127,.18)}',
+		'.sd-table th.sd-num,.sd-table td.sd-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
+		'.sd-table th.sd-center,.sd-table td.sd-center{text-align:center}',
+		'.sd-table tbody tr:nth-child(odd){background:transparent}',
+		'.sd-table tbody tr:nth-child(even){background:rgba(127,127,127,.035)}',
+		'.sd-table tbody tr:hover{background:rgba(43,125,233,.075)}',
+		'.sd-table tbody td{background:transparent}',
+		'.sd-table tbody tr:last-child td{border-bottom:0}',
+		'.sd-table td.sd-pid{font-size:12px;opacity:.55}',
+		'.sd-table td.sd-name{font-weight:600;white-space:nowrap}',
+		'.sd-table td.sd-cpu{font-weight:600;color:#2b7de9}',
+		'.sd-table td.sd-cmd{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.62;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}',
+		'.sd-state{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:999px;border:1px solid rgba(127,127,127,.24);font-size:11px;font-weight:600;line-height:18px;text-align:center;background:rgba(127,127,127,.08)}',
+		'.sd-state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85}',
+		'.sd-state-run{color:#2f9e44;background:rgba(47,158,68,.12);border-color:rgba(47,158,68,.3)}',
+		'.sd-state-sleep{color:inherit;opacity:.72;background:rgba(127,127,127,.1);border-color:rgba(127,127,127,.24)}',
+		'.sd-state-wait{color:#d68910;background:rgba(214,137,16,.12);border-color:rgba(214,137,16,.3)}',
+		'.sd-state-dead{color:#c92a2a;background:rgba(201,42,42,.12);border-color:rgba(201,42,42,.3)}',
+		'.sd-state-stop{color:#e8590c;background:rgba(232,89,12,.12);border-color:rgba(232,89,12,.3)}',
+		'.sd-state-idle{color:inherit;opacity:.55;background:rgba(127,127,127,.1);border-color:rgba(127,127,127,.24)}',
 		'.sd-badge{display:inline-block;border:1px solid rgba(127,127,127,.4);border-radius:999px;padding:1px 8px;font-size:12px}',
-		'.sd-toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:14px}',
+		'.sd-toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin-bottom:14px;padding:12px;border:1px solid rgba(127,127,127,.16);border-radius:8px;background:rgba(127,127,127,.035)}',
 		'.sd-toolbar .sd-field{min-width:150px}',
 		'.sd-toolbar .sd-field.sd-wide{min-width:220px;flex:1 1 220px}',
+		'.sd-toolbar .sd-field label{font-size:12px;font-weight:600;letter-spacing:.02em;opacity:.62}',
+		'.sd-toolbar .sd-field input[type=text],.sd-toolbar .sd-field select{padding:7px 10px;border-radius:7px;background:var(--background-color-high,rgba(255,255,255,.72))}',
 		'.sd-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:16px}',
 		'.sd-chart-grid .sd-chart-card{margin-bottom:0}',
 		'.sd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}',
@@ -955,6 +978,25 @@ function update_realtime_charts() {
 	});
 }
 
+function process_state_meta(state) {
+	switch (('' + (state || '')).charAt(0).toUpperCase()) {
+	case 'R':
+		return { 'class': 'sd-state-run', 'label': _('Running') };
+	case 'S':
+		return { 'class': 'sd-state-sleep', 'label': _('Sleeping') };
+	case 'D':
+		return { 'class': 'sd-state-wait', 'label': _('Waiting') };
+	case 'Z':
+		return { 'class': 'sd-state-dead', 'label': _('Zombie') };
+	case 'T':
+		return { 'class': 'sd-state-stop', 'label': _('Stopped') };
+	case 'I':
+		return { 'class': 'sd-state-idle', 'label': _('Idle') };
+	}
+
+	return { 'class': '', 'label': state || '—' };
+}
+
 function render_processes() {
 	var tbody = state.refs.proc_body;
 	var count = state.refs.proc_count;
@@ -1027,14 +1069,22 @@ function render_processes() {
 		tbody.removeChild(tbody.firstChild);
 
 	list.forEach(function(p) {
+		var state = p.state || '';
+		var stateMeta = process_state_meta(state);
+
 		tbody.appendChild(E('tr', {}, [
-			E('td', { 'class': 'sd-num' }, '' + p.pid),
-			E('td', {}, p.name || '—'),
-			E('td', { 'class': 'sd-cmd' }, p.cmd || '—'),
-			E('td', { 'class': 'sd-num' }, fmt_pct(p.cpu_pct)),
+			E('td', { 'class': 'sd-num sd-pid' }, '' + p.pid),
+			E('td', { 'class': 'sd-name', 'title': p.name || '' }, p.name || '—'),
+			E('td', { 'class': 'sd-cmd', 'title': p.cmd || '' }, p.cmd || '—'),
+			E('td', { 'class': 'sd-num sd-cpu' }, fmt_pct(p.cpu_pct)),
 			E('td', { 'class': 'sd-num' }, fmt_kb(p.rss_kb)),
 			E('td', { 'class': 'sd-num' }, fmt_pct(p.mem_pct)),
-			E('td', {}, p.state || '—')
+			E('td', { 'class': 'sd-center' }, [
+				E('span', {
+					'class': ('sd-state ' + stateMeta['class']).trim(),
+					'title': state || ''
+				}, stateMeta.label)
+			])
 		]));
 	});
 
@@ -1669,10 +1719,10 @@ function render_data_processes(list) {
 
 	list.forEach(function(p) {
 		tbody.appendChild(E('tr', {}, [
-			E('td', { 'class': 'sd-num' }, '' + p.pid),
-			E('td', {}, p.name || '—'),
-			E('td', { 'class': 'sd-cmd' }, p.cmd || '—'),
-			E('td', { 'class': 'sd-num' }, fmt_pct(last_value(p.cpu_pct))),
+			E('td', { 'class': 'sd-num sd-pid' }, '' + p.pid),
+			E('td', { 'class': 'sd-name', 'title': p.name || '' }, p.name || '—'),
+			E('td', { 'class': 'sd-cmd', 'title': p.cmd || '' }, p.cmd || '—'),
+			E('td', { 'class': 'sd-num sd-cpu' }, fmt_pct(last_value(p.cpu_pct))),
 			E('td', { 'class': 'sd-num' }, fmt_kb(last_value(p.rss_kb)))
 		]));
 	});
@@ -1861,7 +1911,7 @@ return view.extend({
 			E('option', { 'value': 'mem' }, _('Sort by memory')),
 			E('option', { 'value': 'pid' }, _('Sort by PID'))
 		]);
-		refs.proc_count = E('div', { 'class': 'sd-muted' }, _('Showing 0 / 0 matching processes'));
+		refs.proc_count = E('div', { 'class': 'sd-count', 'aria-live': 'polite' }, _('Showing 0 / 0 matching processes'));
 		refs.proc_trunc_note = E('div', { 'class': 'sd-note sd-hidden' }, _('The server truncated the all-process snapshot; showing top processes only.'));
 		refs.proc_body = E('tbody', {});
 
@@ -1916,6 +1966,10 @@ return view.extend({
 				])
 			]),
 			E('div', { 'class': 'sd-card' }, [
+				E('div', { 'class': 'sd-panel-head' }, [
+					E('h3', { 'class': 'sd-panel-title' }, _('Processes')),
+					refs.proc_count
+				]),
 				E('div', { 'class': 'sd-toolbar' }, [
 					E('div', { 'class': 'sd-field sd-wide' }, [
 						E('label', { 'for': 'sd-proc-filter' }, _('Process filter')),
@@ -1934,20 +1988,19 @@ return view.extend({
 					E('table', { 'class': 'sd-table' }, [
 						E('thead', {}, [
 							E('tr', {}, [
-								E('th', {}, 'PID'),
+								E('th', { 'class': 'sd-num' }, 'PID'),
 								E('th', {}, _('Name')),
 								E('th', {}, _('Command line')),
-								E('th', {}, _('CPU % (per core)')),
-								E('th', {}, _('Memory RSS')),
-								E('th', {}, _('Memory %')),
-								E('th', {}, _('Status'))
+								E('th', { 'class': 'sd-num' }, _('CPU % (per core)')),
+								E('th', { 'class': 'sd-num' }, _('Memory RSS')),
+								E('th', { 'class': 'sd-num' }, _('Memory %')),
+								E('th', { 'class': 'sd-center' }, _('Status'))
 							])
 						]),
 						refs.proc_body
 					])
 				]),
-				refs.proc_trunc_note,
-				refs.proc_count
+				refs.proc_trunc_note
 			])
 		]);
 
@@ -2164,11 +2217,11 @@ return view.extend({
 					E('table', { 'class': 'sd-table' }, [
 						E('thead', {}, [
 							E('tr', {}, [
-								E('th', {}, 'PID'),
+								E('th', { 'class': 'sd-num' }, 'PID'),
 								E('th', {}, _('Name')),
 								E('th', {}, _('Command line')),
-								E('th', {}, _('Latest CPU % (per core)')),
-								E('th', {}, _('Latest RSS'))
+								E('th', { 'class': 'sd-num' }, _('Latest CPU % (per core)')),
+								E('th', { 'class': 'sd-num' }, _('Latest RSS'))
 							])
 						]),
 						refs.data_proc_body
