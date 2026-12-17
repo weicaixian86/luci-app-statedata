@@ -420,10 +420,8 @@ function style_node() {
 		'.sd-chart-card{margin-bottom:16px;padding-bottom:8px}',
 		'.sd-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}',
 		'.sd-chart{width:100%;min-height:220px;overflow:visible;position:relative}',
-		'#sd-chart-rt-cpu .u-legend .u-series th,#sd-chart-rt-mem .u-legend .u-series th{cursor:default}',
-		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) th,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) th{pointer-events:none}',
 		'#sd-chart-rt-cpu .u-legend .u-series:not(:first-child) .u-marker,#sd-chart-rt-mem .u-legend .u-series:not(:first-child) .u-marker{visibility:hidden}',
-		'#sd-data-cpu-chart .u-legend .u-series:not(:first-child){display:none}',
+		'.uplot .u-legend .u-series th{cursor:default;pointer-events:none}',
 		'.uplot .u-legend,.uplot .u-legend tbody,.uplot .u-legend tr,.uplot .u-legend th,.uplot .u-legend td{background:transparent !important}',
 		'.sd-chart-tip{position:absolute;z-index:6;pointer-events:none;display:none;min-width:150px;max-width:300px;padding:8px 10px;border-radius:6px;background:rgba(20,24,30,.94);color:#fff;font-size:12px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.32)}',
 		'.sd-tip-time{font-weight:600;margin-bottom:4px;white-space:nowrap}',
@@ -1636,7 +1634,15 @@ function render_data(res) {
 		var cpuSeries = [];
 		var cpuData = [ ts ];
 		series.cpu.forEach(function(s, idx) {
-			cpuSeries.push({ label: s.label ? chart_series_label(s.label) : _('CPU %'), stroke: COLORS[idx % COLORS.length], width: 2, spanGaps: true });
+			var label = s.label ? chart_series_label(s.label) : _('CPU %');
+
+			cpuSeries.push({
+				label: label,
+				stroke: COLORS[idx % COLORS.length],
+				width: 2,
+				spanGaps: true,
+				value: function(u, v) { return v == null ? '—' : fmt_pct(v); }
+			});
 			cpuData.push(s.data || []);
 		});
 		make_chart('data_cpu_chart', state.refs.data_cpu_chart, cpuSeries, cpuData, 230);
