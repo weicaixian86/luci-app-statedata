@@ -447,6 +447,8 @@ function style_node() {
 		'.sd-table td.sd-name{font-weight:600;white-space:nowrap}',
 		'.sd-table td.sd-cpu{font-weight:600;color:#2b7de9}',
 		'.sd-table td.sd-cmd{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.62;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}',
+		'.sd-metric{display:inline-flex;align-items:center;justify-content:center;min-width:78px;padding:2px 10px;border:1px solid rgba(43,125,233,.2);border-radius:999px;background:rgba(43,125,233,.09);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;line-height:18px;white-space:nowrap}',
+		'.sd-metric-mem{border-color:rgba(32,150,120,.22);background:rgba(32,150,120,.1)}',
 		'.sd-state{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:999px;border:1px solid rgba(127,127,127,.24);font-size:11px;font-weight:600;line-height:18px;text-align:center;background:rgba(127,127,127,.08)}',
 		'.sd-state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85}',
 		'.sd-state-run{color:#2f9e44;background:rgba(47,158,68,.12);border-color:rgba(47,158,68,.3)}',
@@ -643,6 +645,16 @@ function make_chart(key, el, series, data, height) {
 			if (t)
 				t.style.display = 'none';
 		});
+	}
+
+	if (!el._sdLegendGuard) {
+		el._sdLegendGuard = true;
+		el.addEventListener('click', function(ev) {
+			if (ev.target && ev.target.closest && ev.target.closest('.u-legend')) {
+				ev.preventDefault();
+				ev.stopPropagation();
+			}
+		}, true);
 	}
 
 	var kb_axis = !!(series.length && /(KB|RSS)/.test(series[0].label || ''));
@@ -1728,8 +1740,8 @@ function render_data_processes(list) {
 			E('td', { 'class': 'sd-num sd-pid' }, '' + p.pid),
 			E('td', { 'class': 'sd-name', 'title': p.name || '' }, p.name || '—'),
 			E('td', { 'class': 'sd-cmd', 'title': p.cmd || '' }, p.cmd || '—'),
-			E('td', { 'class': 'sd-num sd-cpu' }, fmt_pct(last_value(p.cpu_pct))),
-			E('td', { 'class': 'sd-num' }, fmt_kb(last_value(p.rss_kb)))
+			E('td', { 'class': 'sd-center' }, E('span', { 'class': 'sd-metric' }, fmt_pct(last_value(p.cpu_pct)))),
+			E('td', { 'class': 'sd-center' }, E('span', { 'class': 'sd-metric sd-metric-mem' }, fmt_kb(last_value(p.rss_kb))))
 		]));
 	});
 }
@@ -2226,8 +2238,8 @@ return view.extend({
 								E('th', { 'class': 'sd-num' }, 'PID'),
 								E('th', {}, _('Name')),
 								E('th', {}, _('Command line')),
-								E('th', { 'class': 'sd-num' }, _('Latest CPU % (per core)')),
-								E('th', { 'class': 'sd-num' }, _('Latest RSS'))
+								E('th', { 'class': 'sd-center' }, _('Latest CPU % (per core)')),
+								E('th', { 'class': 'sd-center' }, _('Latest RSS'))
 							])
 						]),
 						refs.data_proc_body
