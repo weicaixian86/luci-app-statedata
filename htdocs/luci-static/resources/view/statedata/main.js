@@ -575,7 +575,7 @@ function update_chart_tip(u, tip) {
 
 	tip.appendChild(E('div', { 'class': 'sd-tip-time' }, fmt_ts(u.data[0][idx])));
 
-	var shown = 0;
+	var items = [];
 	for (i = 1; i < u.series.length; i++) {
 		var s = u.series[i];
 		var v = u.data[i] ? u.data[i][idx] : null;
@@ -583,14 +583,32 @@ function update_chart_tip(u, tip) {
 		if (!s || s.show === false || v == null)
 			continue;
 
+		items.push({ series: s, value: v });
+	}
+
+	items.sort(function(a, b) {
+		var av = Number(a.value);
+		var bv = Number(b.value);
+
+		if (!isFinite(av))
+			av = -Infinity;
+		if (!isFinite(bv))
+			bv = -Infinity;
+
+		return bv - av;
+	});
+
+	var shown = 0;
+	for (i = 0; i < items.length; i++) {
 		if (shown >= 12) {
 			tip.appendChild(E('div', { 'class': 'sd-tip-more' }, '…'));
 			break;
 		}
 
+		s = items[i].series;
 		row = E('div', { 'class': 'sd-tip-row' }, [
 			E('span', { 'class': 'sd-tip-key', 'style': 'color:' + (s.stroke || '#aaa') }, s.label || ''),
-			E('span', { 'class': 'sd-tip-val' }, chart_tip_value(v, s))
+			E('span', { 'class': 'sd-tip-val' }, chart_tip_value(items[i].value, s))
 		]);
 		tip.appendChild(row);
 		shown++;
